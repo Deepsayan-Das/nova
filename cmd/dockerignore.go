@@ -19,24 +19,30 @@ var dockerignoreCmd = &cobra.Command{
 	Long: `dockerignore creates a .dockerignore file tailored to your project language.
 This prevents unnecessary files (node_modules, .git, build artifacts, etc.)
 from being sent to the Docker build context, reducing image size and build time.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var lang string
 		var addCustom bool
 
-		survey.AskOne(&survey.Select{
+		if err := ask(cmd, "language", &survey.Select{
 			Message: "Project language/stack:",
 			Options: []string{"node", "go", "python", "rust", "java", "generic"},
 			Default: "generic",
-		}, &lang)
+		}, &lang); err != nil {
+			return err
+		}
 
 		content := generateDockerignore(lang)
 
-		survey.AskOne(&survey.Confirm{Message: "Add custom ignore patterns?", Default: false}, &addCustom)
+		if err := ask(cmd, "add-custom", &survey.Confirm{Message: "Add custom ignore patterns?", Default: false}, &addCustom); err != nil {
+			return err
+		}
 		if addCustom {
 			var extra string
-			survey.AskOne(&survey.Input{
+			if err := ask(cmd, "extra", &survey.Input{
 				Message: "Additional patterns (comma-separated):",
-			}, &extra)
+			}, &extra); err != nil {
+				return err
+			}
 			if strings.TrimSpace(extra) != "" {
 				content += "\n# Custom patterns\n"
 				for _, pattern := range strings.Split(extra, ",") {
@@ -49,10 +55,10 @@ from being sent to the Docker build context, reducing image size and build time.
 		}
 
 		if err := os.WriteFile(".dockerignore", []byte(content), 0644); err != nil {
-			fmt.Printf("Error writing .dockerignore: %v\n", err)
-			return
+			return fmt.Errorf("writing .dockerignore: %w", err)
 		}
 		fmt.Println("✓ Generated .dockerignore")
+		return nil
 	},
 }
 

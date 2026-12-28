@@ -30,22 +30,34 @@ application in a single command. It generates:
   - NetworkPolicy (optional)
 
 All files are written to ./k8s/<app-name>/ for clean organization.`,
-	Run: runScaffold,
+	RunE: runScaffold,
 }
 
-func runScaffold(cmd *cobra.Command, args []string) {
+func runScaffold(cmd *cobra.Command, args []string) error {
 	// Core config
 	var appName, namespace, image, replicasStr, portStr, svcType string
-	survey.AskOne(&survey.Input{Message: "Application name:", Default: "my-app"}, &appName)
-	survey.AskOne(&survey.Input{Message: "Namespace:", Default: appName}, &namespace)
-	survey.AskOne(&survey.Input{Message: "Container image:", Default: "nginx:latest"}, &image)
-	survey.AskOne(&survey.Input{Message: "Replica count:", Default: "2"}, &replicasStr)
-	survey.AskOne(&survey.Input{Message: "Container port:", Default: "8080"}, &portStr)
-	survey.AskOne(&survey.Select{
+	if err := ask(cmd, "app-name", &survey.Input{Message: "Application name:", Default: "my-app"}, &appName); err != nil {
+		return err
+	}
+	if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace:", Default: appName}, &namespace); err != nil {
+		return err
+	}
+	if err := ask(cmd, "image", &survey.Input{Message: "Container image:", Default: "nginx:latest"}, &image); err != nil {
+		return err
+	}
+	if err := ask(cmd, "replicas", &survey.Input{Message: "Replica count:", Default: "2"}, &replicasStr); err != nil {
+		return err
+	}
+	if err := ask(cmd, "port", &survey.Input{Message: "Container port:", Default: "8080"}, &portStr); err != nil {
+		return err
+	}
+	if err := ask(cmd, "svc-type", &survey.Select{
 		Message: "Service type:",
 		Options: []string{"ClusterIP", "NodePort", "LoadBalancer"},
 		Default: "ClusterIP",
-	}, &svcType)
+	}, &svcType); err != nil {
+		return err
+	}
 
 	appName = strings.TrimSpace(appName)
 	namespace = strings.TrimSpace(namespace)
@@ -55,24 +67,35 @@ func runScaffold(cmd *cobra.Command, args []string) {
 
 	// Optional components
 	var addIngress, addConfigMap, addHPA, addPVC, addNetPol bool
-	survey.AskOne(&survey.Confirm{Message: "Generate Ingress?", Default: true}, &addIngress)
-	survey.AskOne(&survey.Confirm{Message: "Generate ConfigMap?", Default: true}, &addConfigMap)
-	survey.AskOne(&survey.Confirm{Message: "Generate HPA (autoscaling)?", Default: true}, &addHPA)
-	survey.AskOne(&survey.Confirm{Message: "Generate PersistentVolumeClaim?", Default: false}, &addPVC)
-	survey.AskOne(&survey.Confirm{Message: "Generate NetworkPolicy?", Default: false}, &addNetPol)
+	if err := ask(cmd, "add-ingress", &survey.Confirm{Message: "Generate Ingress?", Default: true}, &addIngress); err != nil {
+		return err
+	}
+	if err := ask(cmd, "add-config-map", &survey.Confirm{Message: "Generate ConfigMap?", Default: true}, &addConfigMap); err != nil {
+		return err
+	}
+	if err := ask(cmd, "add-hpa", &survey.Confirm{Message: "Generate HPA (autoscaling)?", Default: true}, &addHPA); err != nil {
+		return err
+	}
+	if err := ask(cmd, "add-pvc", &survey.Confirm{Message: "Generate PersistentVolumeClaim?", Default: false}, &addPVC); err != nil {
+		return err
+	}
+	if err := ask(cmd, "add-netpol", &survey.Confirm{Message: "Generate NetworkPolicy?", Default: false}, &addNetPol); err != nil {
+		return err
+	}
 
 	// Output directory
 	k8sDir := filepath.Join("k8s", appName)
 	if err := os.MkdirAll(k8sDir, 0755); err != nil {
-		fmt.Printf("Error creating directory %s: %v\n", k8sDir, err)
-		return
+		return fmt.Errorf("creating directory %s: %w", k8sDir, err)
 	}
 
 	generated := 0
 
 	// 1. Namespace
 	nsContent := GenerateNamespace(namespace, map[string]string{"app": appName})
-	writeScaffoldFile(k8sDir, "namespace.yaml", nsContent)
+	if err := writeScaffoldFile(k8sDir, "namespace.yaml", nsContent); err != nil {
+		return err
+	}
 	generated++
 
 	// 2. Deployment
@@ -83,7 +106,9 @@ func runScaffold(cmd *cobra.Command, args []string) {
 		ContainerPort: port,
 	}
 	depContent := GenerateK8sDeployment(depCfg)
-	writeScaffoldFile(k8sDir, "deployment.yaml", depContent)
+	if err := writeScaffoldFile(k8sDir, "deployment.yaml", depContent); err != nil {
+		return err
+	}
 	generated++
 
 	// 3. Service
@@ -94,13 +119,17 @@ func runScaffold(cmd *cobra.Command, args []string) {
 		ServiceType:   svcType,
 	}
 	svcContent := GenerateK8sService(svcCfg)
-	writeScaffoldFile(k8sDir, "service.yaml", svcContent)
+	if err := writeScaffoldFile(k8sDir, "service.yaml", svcContent); err != nil {
+		return err
+	}
 	generated++
 
 	// 4. Ingress
 	if addIngress {
 		var host string
-		survey.AskOne(&survey.Input{Message: "Ingress hostname:", Default: appName + ".example.com"}, &host)
+		if err := ask(cmd, "host", &survey.Input{Message: "Ingress hostname:", Default: appName + ".example.com"}, &host); err != nil {
+			return err
+		}
 
 		ingCfg := IngressConfig{
 			Name:         appName + "-ingress",
@@ -111,7 +140,9 @@ func runScaffold(cmd *cobra.Command, args []string) {
 			ServicePort:  port,
 			IngressClass: "nginx",
 		}
-		writeScaffoldFile(k8sDir, "ingress.yaml", GenerateIngress(ingCfg))
+		if err := writeScaffoldFile(k8sDir, "ingress.yaml", GenerateIngress(ingCfg)); err != nil {
+			return err
+		}
 		generated++
 	}
 
@@ -121,12 +152,14 @@ func runScaffold(cmd *cobra.Command, args []string) {
 			Name:      appName + "-config",
 			Namespace: namespace,
 			Data: map[string]string{
-				"APP_NAME":    appName,
-				"APP_ENV":     "production",
-				"LOG_LEVEL":   "info",
+				"APP_NAME":  appName,
+				"APP_ENV":   "production",
+				"LOG_LEVEL": "info",
 			},
 		}
-		writeScaffoldFile(k8sDir, "configmap.yaml", GenerateConfigMap(cmCfg))
+		if err := writeScaffoldFile(k8sDir, "configmap.yaml", GenerateConfigMap(cmCfg)); err != nil {
+			return err
+		}
 		generated++
 	}
 
@@ -140,14 +173,18 @@ func runScaffold(cmd *cobra.Command, args []string) {
 			MaxReplicas:      replicas * 5,
 			CPUPercent:       70,
 		}
-		writeScaffoldFile(k8sDir, "hpa.yaml", GenerateHPA(hpaCfg))
+		if err := writeScaffoldFile(k8sDir, "hpa.yaml", GenerateHPA(hpaCfg)); err != nil {
+			return err
+		}
 		generated++
 	}
 
 	// 7. PVC
 	if addPVC {
 		var storageSize string
-		survey.AskOne(&survey.Input{Message: "PVC storage size:", Default: "5Gi"}, &storageSize)
+		if err := ask(cmd, "storage-size", &survey.Input{Message: "PVC storage size:", Default: "5Gi"}, &storageSize); err != nil {
+			return err
+		}
 
 		pvcCfg := PVCConfig{
 			Name:       appName + "-pvc",
@@ -155,7 +192,9 @@ func runScaffold(cmd *cobra.Command, args []string) {
 			AccessMode: "ReadWriteOnce",
 			Size:       strings.TrimSpace(storageSize),
 		}
-		writeScaffoldFile(k8sDir, "pvc.yaml", GeneratePVC(pvcCfg))
+		if err := writeScaffoldFile(k8sDir, "pvc.yaml", GeneratePVC(pvcCfg)); err != nil {
+			return err
+		}
 		generated++
 	}
 
@@ -169,21 +208,24 @@ func runScaffold(cmd *cobra.Command, args []string) {
 			EgressTo:    "all",
 			Port:        port,
 		}
-		writeScaffoldFile(k8sDir, "networkpolicy.yaml", GenerateNetworkPolicy(npCfg))
+		if err := writeScaffoldFile(k8sDir, "networkpolicy.yaml", GenerateNetworkPolicy(npCfg)); err != nil {
+			return err
+		}
 		generated++
 	}
 
 	fmt.Printf("\n✓ Generated %d Kubernetes manifests in %s/\n", generated, filepath.ToSlash(k8sDir))
 	fmt.Printf("  Apply with: kubectl apply -f %s/\n", filepath.ToSlash(k8sDir))
+	return nil
 }
 
-func writeScaffoldFile(dir, filename, content string) {
+func writeScaffoldFile(dir, filename, content string) error {
 	outPath := filepath.Join(dir, filename)
 	if err := os.WriteFile(outPath, []byte(content), 0644); err != nil {
-		fmt.Printf("Error writing %s: %v\n", outPath, err)
-		return
+		return fmt.Errorf("writing %s: %w", outPath, err)
 	}
 	fmt.Printf("  ✓ %s\n", filepath.ToSlash(outPath))
+	return nil
 }
 
 func init() {

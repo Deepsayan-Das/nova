@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -30,10 +31,14 @@ var systemResourcesCmd = &cobra.Command{
 	Short: "Print CPU, memory, and disk usage",
 	Long: `resources displays CPU count, memory usage (total/used/free), and disk
 usage for the root filesystem. Wraps nproc, free -h, and df -h /.`,
-	Run: runSystemResources,
+	RunE: runSystemResources,
 }
 
-func runSystemResources(cmd *cobra.Command, args []string) {
+func runSystemResources(cmd *cobra.Command, args []string) error {
+	if jsonMode(cmd) {
+		return resourcesJSON(cmd)
+	}
+	var failures []error
 	red := color.New(color.FgRed)
 	cyan := color.New(color.FgCyan)
 
@@ -47,17 +52,18 @@ func runSystemResources(cmd *cobra.Command, args []string) {
 
 	// CPU count
 	cyan.Println("\n--- CPU ---")
-	runWrappedCommand("nproc", nil, "CPU count")
+	failures = append(failures, runWrappedCommand("nproc", nil, "CPU count"))
 
 	// Memory
 	cyan.Println("\n--- Memory ---")
-	runWrappedCommand("free", []string{"-h"}, "memory info")
+	failures = append(failures, runWrappedCommand("free", []string{"-h"}, "memory info"))
 
 	// Disk
 	cyan.Println("\n--- Disk (/) ---")
-	runWrappedCommand("df", []string{"-h", "/"}, "disk info")
+	failures = append(failures, runWrappedCommand("df", []string{"-h", "/"}, "disk info"))
 
 	cyan.Println("\n======================================")
+	return errors.Join(failures...)
 }
 
 // --- nova system processes ---------------------------------------------------
@@ -158,12 +164,10 @@ func runSystemLogs(cmd *cobra.Command, args []string) {
 // --- helpers -----------------------------------------------------------------
 
 // runWrappedCommand runs a command and prints its output with a fallback error.
-func runWrappedCommand(name string, args []string, label string) {
-	red := color.New(color.FgRed)
+func runWrappedCommand(name string, args []string, label string) error {
 
 	if _, err := exec.LookPath(name); err != nil {
-		red.Printf("Error: '%s' not found in PATH (needed for %s)\n", name, label)
-		return
+		return fmt.Errorf("%s: %w", label, err)
 	}
 
 	wrapped := exec.Command(name, args...)
@@ -171,8 +175,9 @@ func runWrappedCommand(name string, args []string, label string) {
 	wrapped.Stderr = os.Stderr
 
 	if err := wrapped.Run(); err != nil {
-		red.Printf("Error running '%s': %v\n", name, err)
+		return fmt.Errorf("%s: %w", name, err)
 	}
+	return nil
 }
 
 func init() {

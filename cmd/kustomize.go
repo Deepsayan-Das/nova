@@ -33,16 +33,24 @@ environment overlays (dev, staging, production). This follows Kustomize best pra
           └── kustomization.yaml
 
 Each overlay patches the base with environment-specific values (replicas, resources, etc.).`,
-	Run: runKustomize,
+	RunE: runKustomize,
 }
 
-func runKustomize(cmd *cobra.Command, args []string) {
+func runKustomize(cmd *cobra.Command, args []string) error {
 	var appName, image, portStr, replicasStr string
 
-	survey.AskOne(&survey.Input{Message: "Application name:", Default: "my-app"}, &appName)
-	survey.AskOne(&survey.Input{Message: "Container image:", Default: "nginx:latest"}, &image)
-	survey.AskOne(&survey.Input{Message: "Container port:", Default: "8080"}, &portStr)
-	survey.AskOne(&survey.Input{Message: "Base replica count:", Default: "1"}, &replicasStr)
+	if err := ask(cmd, "app-name", &survey.Input{Message: "Application name:", Default: "my-app"}, &appName); err != nil {
+		return err
+	}
+	if err := ask(cmd, "image", &survey.Input{Message: "Container image:", Default: "nginx:latest"}, &image); err != nil {
+		return err
+	}
+	if err := ask(cmd, "port", &survey.Input{Message: "Container port:", Default: "8080"}, &portStr); err != nil {
+		return err
+	}
+	if err := ask(cmd, "replicas", &survey.Input{Message: "Base replica count:", Default: "1"}, &replicasStr); err != nil {
+		return err
+	}
 
 	appName = strings.TrimSpace(appName)
 	image = strings.TrimSpace(image)
@@ -60,8 +68,7 @@ func runKustomize(cmd *cobra.Command, args []string) {
 	}
 	for _, dir := range dirs {
 		if err := os.MkdirAll(dir, 0755); err != nil {
-			fmt.Printf("Error creating directory %s: %v\n", dir, err)
-			return
+			return fmt.Errorf("creating directory %s: %w", dir, err)
 		}
 	}
 
@@ -111,7 +118,9 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
 `, appName, appName, replicas, appName, appName, appName, image, port, port, port)
-	writeKustomizeFile(baseDir, "deployment.yaml", baseDeployment)
+	if err := writeKustomizeFile(baseDir, "deployment.yaml", baseDeployment); err != nil {
+		return err
+	}
 	generated++
 
 	// base/service.yaml
@@ -130,7 +139,9 @@ spec:
       port: %s
       targetPort: %s
 `, appName, appName, appName, port, port)
-	writeKustomizeFile(baseDir, "service.yaml", baseService)
+	if err := writeKustomizeFile(baseDir, "service.yaml", baseService); err != nil {
+		return err
+	}
 	generated++
 
 	// base/kustomization.yaml
@@ -144,7 +155,9 @@ resources:
   - deployment.yaml
   - service.yaml
 `, appName)
-	writeKustomizeFile(baseDir, "kustomization.yaml", baseKustomization)
+	if err := writeKustomizeFile(baseDir, "kustomization.yaml", baseKustomization); err != nil {
+		return err
+	}
 	generated++
 
 	// === Overlays ===
@@ -182,7 +195,9 @@ patches:
 commonLabels:
   environment: dev
 `, appName, appName)
-	writeKustomizeFile(filepath.Join(overlaysDir, "dev"), "kustomization.yaml", devKustomization)
+	if err := writeKustomizeFile(filepath.Join(overlaysDir, "dev"), "kustomization.yaml", devKustomization); err != nil {
+		return err
+	}
 	generated++
 
 	// staging overlay
@@ -218,7 +233,9 @@ patches:
 commonLabels:
   environment: staging
 `, appName, appName)
-	writeKustomizeFile(filepath.Join(overlaysDir, "staging"), "kustomization.yaml", stagingKustomization)
+	if err := writeKustomizeFile(filepath.Join(overlaysDir, "staging"), "kustomization.yaml", stagingKustomization); err != nil {
+		return err
+	}
 	generated++
 
 	// production overlay
@@ -254,22 +271,25 @@ patches:
 commonLabels:
   environment: production
 `, appName, appName)
-	writeKustomizeFile(filepath.Join(overlaysDir, "production"), "kustomization.yaml", prodKustomization)
+	if err := writeKustomizeFile(filepath.Join(overlaysDir, "production"), "kustomization.yaml", prodKustomization); err != nil {
+		return err
+	}
 	generated++
 
 	fmt.Printf("\n✓ Generated Kustomize structure with %d files\n", generated)
 	fmt.Printf("  Preview dev:    kubectl kustomize %s\n", filepath.ToSlash(filepath.Join(overlaysDir, "dev")))
 	fmt.Printf("  Apply staging:  kubectl apply -k %s\n", filepath.ToSlash(filepath.Join(overlaysDir, "staging")))
 	fmt.Printf("  Apply prod:     kubectl apply -k %s\n", filepath.ToSlash(filepath.Join(overlaysDir, "production")))
+	return nil
 }
 
-func writeKustomizeFile(dir, filename, content string) {
+func writeKustomizeFile(dir, filename, content string) error {
 	outPath := filepath.Join(dir, filename)
 	if err := os.WriteFile(outPath, []byte(content), 0644); err != nil {
-		fmt.Printf("Error writing %s: %v\n", outPath, err)
-		return
+		return fmt.Errorf("writing %s: %w", outPath, err)
 	}
 	fmt.Printf("  ✓ %s\n", filepath.ToSlash(outPath))
+	return nil
 }
 
 func init() {

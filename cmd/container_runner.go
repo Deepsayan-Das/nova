@@ -31,6 +31,7 @@ type ContainerPsConfig struct {
 }
 
 type ContainerLogsConfig struct {
+	Tail        *int
 	ContainerID string
 	Follow      bool
 }
@@ -112,6 +113,9 @@ func BuildPodmanLogsArgs(cfg ContainerLogsConfig) []string {
 	args := []string{"logs"}
 	if cfg.Follow {
 		args = append(args, "-f")
+	}
+	if cfg.Tail != nil {
+		args = append(args, fmt.Sprintf("--tail=%d", *cfg.Tail))
 	}
 	if cfg.ContainerID != "" {
 		args = append(args, cfg.ContainerID)

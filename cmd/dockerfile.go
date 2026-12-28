@@ -230,7 +230,7 @@ with both single-stage and multi-stage build options.
 
 Examples:
   nova container dockerfile    — interactive Dockerfile generation`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var qs = []*survey.Question{
 			{
 				Name: "base_image",
@@ -274,18 +274,21 @@ Examples:
 			},
 		}
 		answers := DockerfileConfig{}
-		err := survey.Ask(qs, &answers)
+		err := askForm(cmd, qs, map[string]any{"base_image": &answers.BaseImage, "version": &answers.Version, "port": &answers.Port, "work_dir": &answers.WorkDir, "entry_cmd": &answers.EntryCmd, "multistage": &answers.Multistage})
 		if err != nil {
-			fmt.Println(err)
-			return
+			return err
 		}
 
+		if answers.Version == "" && (!answers.Multistage || answers.BaseImage == "python" || answers.BaseImage == "custom") {
+			answers.Version = "latest"
+		}
 		dockerfile := GenerateDockerfile(answers)
 		err = os.WriteFile("Dockerfile", []byte(dockerfile), 0644)
 		if err != nil {
-			panic(err)
+			return err
 		}
 		fmt.Println("✓ Dockerfile generated at ./Dockerfile")
+		return nil
 	},
 }
 

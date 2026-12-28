@@ -114,6 +114,9 @@ func resolveTestRunner(lang string, dest string, extraArgs []string) (string, []
 		execName = pkgMgr
 		execArgs = append([]string{"test"}, extraArgs...)
 
+	case "rust", "rustc":
+		execName = "cargo"
+		execArgs = append([]string{"test"}, extraArgs...)
 	case "python", "python3", "py":
 		if _, err := exec.LookPath("pytest"); err == nil {
 			execName = "pytest"

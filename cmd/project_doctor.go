@@ -27,14 +27,16 @@ var projectDoctorCmd = &cobra.Command{
 'nova init' / 'nova project init') to determine its language and template, then runs
 checks relevant to that specific project — e.g. whether dependencies are
 installed, config files are valid, and required tools exist.`,
-	Run: runProjectDoctor,
+	RunE: runProjectDoctor,
 }
 
 func init() {
 	projectCmd.AddCommand(projectDoctorCmd)
 }
 
-func runProjectDoctor(cmd *cobra.Command, args []string) {
+func runProjectDoctor(cmd *cobra.Command, args []string) error {
+	report := healthReport{machine: jsonMode(cmd), Status: "ok", Checks: []checkResult{}}
+	machine := jsonMode(cmd)
 	green := color.New(color.FgGreen)
 	red := color.New(color.FgRed)
 	yellow := color.New(color.FgYellow)
@@ -49,95 +51,96 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 
 	info, err := os.Stat(dest)
 	if err != nil || !info.IsDir() {
-		red.Printf("Error: Destination directory '%s' does not exist or is not a directory\n", dest)
-		os.Exit(1)
+		return fmt.Errorf("Destination directory '%s' does not exist or is not a directory", dest)
 	}
 
 	metadataPath := filepath.Join(dest, ".nova.yaml")
 	metadataBytes, err := os.ReadFile(metadataPath)
 	if err != nil {
-		red.Printf("Error: Could not read metadata file '%s' (is this a Nova project?)\n", metadataPath)
-		os.Exit(1)
+		return fmt.Errorf("Could not read metadata file '%s' (is this a Nova project?)", metadataPath)
 	}
 
 	var metadataYaml NovaMetadata
 	if err := yaml.Unmarshal(metadataBytes, &metadataYaml); err != nil {
-		red.Printf("Error: Could not parse metadata file: %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("Could not parse metadata file: %v", err)
 	}
-
-	cyan.Println("========== Running Project Health Checks ==========")
-	fmt.Printf("Project Path : %s\n", dest)
-	fmt.Printf("Language     : %s\n", metadataYaml.Language)
-	fmt.Printf("Template     : %s\n", metadataYaml.Template)
-	fmt.Printf("Created At   : %s\n", metadataYaml.CreatedAt)
-	fmt.Printf("Nova Version : %s\n", metadataYaml.NovaVersion)
 	pinnedVer := strings.TrimSpace(metadataYaml.Version)
-	if pinnedVer != "" {
-		fmt.Printf("Pinned Ver   : %s\n", pinnedVer)
+	if !machine {
+		cyan.Println("========== Running Project Health Checks ==========")
+		fmt.Printf("Project Path : %s\n", dest)
+		fmt.Printf("Language     : %s\n", metadataYaml.Language)
+		fmt.Printf("Template     : %s\n", metadataYaml.Template)
+		fmt.Printf("Created At   : %s\n", metadataYaml.CreatedAt)
+		fmt.Printf("Nova Version : %s\n", metadataYaml.NovaVersion)
+		if pinnedVer != "" {
+			fmt.Printf("Pinned Ver   : %s\n", pinnedVer)
+		}
+		fmt.Println("---------------------------------------------------")
 	}
-	fmt.Println("---------------------------------------------------")
 
 	passed := 0
 	warnings := 0
 	failed := 0
 
 	// 1. General Checks
-	green.Println("  [SUCCESS] .nova.yaml metadata valid")
+	report.check("ok", green, "SUCCESS", ".nova.yaml metadata valid")
 	passed++
 
 	gitDir := filepath.Join(dest, ".git")
 	if dirExists(gitDir) {
-		green.Println("  [SUCCESS] Git repository initialized (.git)")
+		report.check("ok", green, "SUCCESS", "Git repository initialized (.git)")
 		passed++
 	} else {
-		yellow.Println("  [WARNING] Git repository not initialized (run 'git init')")
+		report.check("warning", yellow, "WARNING", "Git repository not initialized (run 'git init')")
 		warnings++
 	}
 
 	// 2. Language-Specific Checks
 	lang := strings.ToLower(strings.TrimSpace(metadataYaml.Language))
-	cyan.Printf("\nChecking %s project requirements:\n", lang)
+
+	if !machine {
+		cyan.Printf("\nChecking %s project requirements:\n", lang)
+	}
 
 	switch lang {
 	case "go", "golang":
 		// Check go compiler
 		if ver, ok := getToolVersion("go", "version"); ok {
-			green.Printf("  [SUCCESS] Go runtime: %s\n", ver)
+			report.check("ok", green, "SUCCESS", "Go runtime: %s\n", ver)
 			passed++
 		} else {
-			red.Println("  [FAILED] Go compiler ('go') not found in PATH")
+			report.check("failed", red, "FAILED", "Go compiler ('go') not found in PATH")
 			failed++
 		}
 
 		// Check go.mod
 		goModPath := filepath.Join(dest, "go.mod")
 		if fileExists(goModPath) {
-			green.Println("  [SUCCESS] go.mod file found")
+			report.check("ok", green, "SUCCESS", "go.mod file found")
 			passed++
 
 			// Run go mod verify
 			vCmd := exec.Command("go", "mod", "verify")
 			vCmd.Dir = dest
 			if err := vCmd.Run(); err == nil {
-				green.Println("  [SUCCESS] Go module dependencies verified (go mod verify)")
+				report.check("ok", green, "SUCCESS", "Go module dependencies verified (go mod verify)")
 				passed++
 			} else {
-				yellow.Println("  [WARNING] Go module verification warning (run 'go mod tidy')")
+				report.check("warning", yellow, "WARNING", "Go module verification warning (run 'go mod tidy')")
 				warnings++
 			}
 		} else {
-			red.Println("  [FAILED] go.mod missing in project root")
+			report.check("failed", red, "FAILED", "go.mod missing in project root")
 			failed++
 		}
 
 	case "node", "javascript", "js", "typescript", "ts", "next.js", "next", "vite":
 		// Check node runtime
 		if ver, ok := getToolVersion("node", "-v"); ok {
-			green.Printf("  [SUCCESS] Node.js runtime: %s\n", ver)
+			report.check("ok", green, "SUCCESS", "Node.js runtime: %s\n", ver)
 			passed++
 		} else {
-			red.Println("  [FAILED] Node.js ('node') not found in PATH")
+			report.check("failed", red, "FAILED", "Node.js ('node') not found in PATH")
 			failed++
 		}
 
@@ -150,30 +153,30 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			}
 		}
 		if pkgMgr != "" {
-			green.Printf("  [SUCCESS] Package manager found: %s\n", pkgMgr)
+			report.check("ok", green, "SUCCESS", "Package manager found: %s\n", pkgMgr)
 			passed++
 		} else {
-			yellow.Println("  [WARNING] No Node package manager (npm/yarn/pnpm/bun) found in PATH")
+			report.check("warning", yellow, "WARNING", "No Node package manager (npm/yarn/pnpm/bun) found in PATH")
 			warnings++
 		}
 
 		// Check package.json
 		pkgJsonPath := filepath.Join(dest, "package.json")
 		if fileExists(pkgJsonPath) {
-			green.Println("  [SUCCESS] package.json found")
+			report.check("ok", green, "SUCCESS", "package.json found")
 			passed++
 		} else {
-			red.Println("  [FAILED] package.json missing in project root")
+			report.check("failed", red, "FAILED", "package.json missing in project root")
 			failed++
 		}
 
 		// Check node_modules
 		nodeModulesPath := filepath.Join(dest, "node_modules")
 		if dirExists(nodeModulesPath) {
-			green.Println("  [SUCCESS] node_modules directory present")
+			report.check("ok", green, "SUCCESS", "node_modules directory present")
 			passed++
 		} else {
-			yellow.Println("  [WARNING] node_modules missing (run 'npm install')")
+			report.check("warning", yellow, "WARNING", "node_modules missing (run 'npm install')")
 			warnings++
 		}
 
@@ -186,10 +189,10 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			ver, ok = getToolVersion("python", "--version")
 		}
 		if ok {
-			green.Printf("  [SUCCESS] Python interpreter (%s): %s\n", pyBin, ver)
+			report.check("ok", green, "SUCCESS", "Python interpreter (%s): %s\n", pyBin, ver)
 			passed++
 		} else {
-			red.Println("  [FAILED] Python interpreter ('python3' / 'python') not found in PATH")
+			report.check("failed", red, "FAILED", "Python interpreter ('python3' / 'python') not found in PATH")
 			failed++
 		}
 
@@ -202,10 +205,10 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			}
 		}
 		if manifest != "" {
-			green.Printf("  [SUCCESS] Dependency manifest found (%s)\n", manifest)
+			report.check("ok", green, "SUCCESS", "Dependency manifest found (%s)\n", manifest)
 			passed++
 		} else {
-			yellow.Println("  [WARNING] No Python dependency manifest found (requirements.txt / pyproject.toml)")
+			report.check("warning", yellow, "WARNING", "No Python dependency manifest found (requirements.txt / pyproject.toml)")
 			warnings++
 		}
 
@@ -218,48 +221,48 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			}
 		}
 		if venvDir != "" {
-			green.Printf("  [SUCCESS] Virtual environment present (%s/)\n", venvDir)
+			report.check("ok", green, "SUCCESS", "Virtual environment present (%s/)\n", venvDir)
 			passed++
 		} else {
-			yellow.Println("  [WARNING] Virtual environment missing (consider creating .venv)")
+			report.check("warning", yellow, "WARNING", "Virtual environment missing (consider creating .venv)")
 			warnings++
 		}
 
 	case "rust", "rustc":
 		// Check rustc compiler
 		if ver, ok := getToolVersion("rustc", "--version"); ok {
-			green.Printf("  [SUCCESS] Rust compiler: %s\n", ver)
+			report.check("ok", green, "SUCCESS", "Rust compiler: %s\n", ver)
 			passed++
 		} else {
-			red.Println("  [FAILED] Rust compiler ('rustc') not found in PATH")
+			report.check("failed", red, "FAILED", "Rust compiler ('rustc') not found in PATH")
 			failed++
 		}
 
 		// Check Cargo manifest
 		cargoPath := filepath.Join(dest, "Cargo.toml")
 		if fileExists(cargoPath) {
-			green.Println("  [SUCCESS] Cargo.toml file found")
+			report.check("ok", green, "SUCCESS", "Cargo.toml file found")
 			passed++
 		} else {
-			yellow.Println("  [WARNING] Cargo.toml missing in project root")
+			report.check("warning", yellow, "WARNING", "Cargo.toml missing in project root")
 			warnings++
 		}
 
 	case "java":
 		// Check java & javac
 		if ver, ok := getToolVersion("java", "-version"); ok {
-			green.Printf("  [SUCCESS] Java runtime: %s\n", ver)
+			report.check("ok", green, "SUCCESS", "Java runtime: %s\n", ver)
 			passed++
 		} else {
-			red.Println("  [FAILED] Java runtime ('java') not found in PATH")
+			report.check("failed", red, "FAILED", "Java runtime ('java') not found in PATH")
 			failed++
 		}
 
 		if _, ok := getToolVersion("javac", "-version"); ok {
-			green.Println("  [SUCCESS] Java compiler ('javac') found in PATH")
+			report.check("ok", green, "SUCCESS", "Java compiler ('javac') found in PATH")
 			passed++
 		} else {
-			yellow.Println("  [WARNING] Java compiler ('javac') not found in PATH")
+			report.check("warning", yellow, "WARNING", "Java compiler ('javac') not found in PATH")
 			warnings++
 		}
 
@@ -272,10 +275,10 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			}
 		}
 		if buildFile != "" {
-			green.Printf("  [SUCCESS] Java build file found (%s)\n", buildFile)
+			report.check("ok", green, "SUCCESS", "Java build file found (%s)\n", buildFile)
 			passed++
 		} else {
-			yellow.Println("  [WARNING] No Java build file found (pom.xml / build.gradle)")
+			report.check("warning", yellow, "WARNING", "No Java build file found (pom.xml / build.gradle)")
 			warnings++
 		}
 
@@ -289,10 +292,10 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			}
 		}
 		if compiler != "" {
-			green.Printf("  [SUCCESS] C/C++ compiler found (%s)\n", compiler)
+			report.check("ok", green, "SUCCESS", "C/C++ compiler found (%s)\n", compiler)
 			passed++
 		} else {
-			red.Println("  [FAILED] No C/C++ compiler (gcc/g++/clang) found in PATH")
+			report.check("failed", red, "FAILED", "No C/C++ compiler (gcc/g++/clang) found in PATH")
 			failed++
 		}
 
@@ -305,10 +308,10 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			}
 		}
 		if buildTool != "" {
-			green.Printf("  [SUCCESS] Build tool found (%s)\n", buildTool)
+			report.check("ok", green, "SUCCESS", "Build tool found (%s)\n", buildTool)
 			passed++
 		} else {
-			yellow.Println("  [WARNING] No build tool (make/cmake/ninja) found in PATH")
+			report.check("warning", yellow, "WARNING", "No build tool (make/cmake/ninja) found in PATH")
 			warnings++
 		}
 
@@ -321,42 +324,69 @@ func runProjectDoctor(cmd *cobra.Command, args []string) {
 			}
 		}
 		if configFile != "" {
-			green.Printf("  [SUCCESS] Build configuration found (%s)\n", configFile)
+			report.check("ok", green, "SUCCESS", "Build configuration found (%s)\n", configFile)
 			passed++
 		} else {
-			yellow.Println("  [WARNING] No build configuration file found (Makefile / CMakeLists.txt)")
+			report.check("warning", yellow, "WARNING", "No build configuration file found (Makefile / CMakeLists.txt)")
 			warnings++
 		}
 
 	default:
-		cyan.Printf("  No extra checks registered for language '%s'\n", lang)
+
+		if !machine {
+			cyan.Printf("  No extra checks registered for language '%s'\n", lang)
+		}
 	}
 
 	// 3. Version Drift Check (if version is pinned in .nova.yaml)
 	if pinnedVer != "" {
-		cyan.Printf("\nChecking toolchain version alignment (pinned: %s):\n", pinnedVer)
+
+		if !machine {
+			cyan.Printf("\nChecking toolchain version alignment (pinned: %s):\n", pinnedVer)
+		}
 		rawActive, parsedActive, found := getActiveLanguageVersion(lang)
 		if !found {
-			yellow.Printf("  [WARNING] Cannot check version drift: toolchain for '%s' not found in PATH\n", lang)
+			report.check("warning", yellow, "WARNING", "Cannot check version drift: toolchain for '%s' not found in PATH\n", lang)
 			warnings++
 		} else if isVersionMatched(parsedActive, pinnedVer) {
-			green.Printf("  [SUCCESS] Toolchain version matched pinned version (%s)\n", pinnedVer)
+			report.check("ok", green, "SUCCESS", "Toolchain version matched pinned version (%s)\n", pinnedVer)
 			passed++
 		} else {
-			yellow.Printf("  [WARNING] Toolchain version mismatch for %s: pinned %s vs active %s\n", lang, pinnedVer, rawActive)
-			fmt.Printf("            To fix: %s\n", getVersionFixAdvice(lang, pinnedVer))
+			report.check("warning", yellow, "WARNING", "Toolchain version mismatch for %s: pinned %s vs active %s\n", lang, pinnedVer, rawActive)
+
+			if !machine {
+				fmt.Printf("            To fix: %s\n", getVersionFixAdvice(lang, pinnedVer))
+			}
 			warnings++
 		}
 	}
-
-	fmt.Println("\n---------------------------------------------------")
-	if failed > 0 {
-		red.Printf("Project Doctor finished: %d passed, %d warning(s), %d failed\n", passed, warnings, failed)
-	} else if warnings > 0 {
-		yellow.Printf("Project Doctor finished: %d passed, %d warning(s), %d failed\n", passed, warnings, failed)
-	} else {
-		green.Printf("Project Doctor finished: %d passed, %d warning(s), %d failed\n", passed, warnings, failed)
+	if !machine {
+		fmt.Println("\n---------------------------------------------------")
 	}
+	if machine {
+		report.Project = &metadataYaml
+		if err := outputJSON(cmd, report); err != nil {
+			return err
+		}
+	}
+	if failed > 0 {
+
+		if !machine {
+			red.Printf("Project Doctor finished: %d passed, %d warning(s), %d failed\n", passed, warnings, failed)
+		}
+		return fmt.Errorf("%d project checks failed", failed)
+	} else if warnings > 0 {
+
+		if !machine {
+			yellow.Printf("Project Doctor finished: %d passed, %d warning(s), %d failed\n", passed, warnings, failed)
+		}
+	} else {
+
+		if !machine {
+			green.Printf("Project Doctor finished: %d passed, %d warning(s), %d failed\n", passed, warnings, failed)
+		}
+	}
+	return nil
 }
 
 func fileExists(path string) bool {

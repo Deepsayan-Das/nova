@@ -21,14 +21,14 @@ import (
 // ============================================================================
 
 type IngressConfig struct {
-	Name        string
-	Namespace   string
-	Host        string
-	Path        string
-	ServiceName string
-	ServicePort int
-	TLSEnabled  bool
-	TLSSecret   string
+	Name         string
+	Namespace    string
+	Host         string
+	Path         string
+	ServiceName  string
+	ServicePort  int
+	TLSEnabled   bool
+	TLSSecret    string
 	IngressClass string
 }
 
@@ -107,7 +107,7 @@ var ingressCmd = &cobra.Command{
 	Use:   "ingress",
 	Short: "Generate a Kubernetes Ingress manifest",
 	Long:  `Interactively generate a Kubernetes Ingress resource with host-based routing, TLS, and path configuration.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		answers := struct {
 			Name         string `survey:"name"`
 			Namespace    string `survey:"namespace"`
@@ -131,13 +131,14 @@ var ingressCmd = &cobra.Command{
 			{Name: "tls_enabled", Prompt: &survey.Confirm{Message: "Enable TLS?", Default: false}},
 		}
 
-		if err := survey.Ask(qs, &answers); err != nil {
-			fmt.Println(err)
-			return
+		if err := askForm(cmd, qs, map[string]any{"name": &answers.Name, "namespace": &answers.Namespace, "host": &answers.Host, "path": &answers.Path, "service_name": &answers.ServiceName, "service_port": &answers.ServicePort, "ingress_class": &answers.IngressClass, "tls_enabled": &answers.TLSEnabled, "tls_secret": &answers.TLSSecret}); err != nil {
+			return err
 		}
 
 		if answers.TLSEnabled {
-			survey.AskOne(&survey.Input{Message: "TLS secret name:", Default: answers.Name + "-tls"}, &answers.TLSSecret)
+			if err := ask(cmd, "tls-secret", &survey.Input{Message: "TLS secret name:", Default: answers.Name + "-tls"}, &answers.TLSSecret); err != nil {
+				return err
+			}
 		}
 
 		port, _ := strconv.Atoi(answers.ServicePort)
@@ -154,7 +155,10 @@ var ingressCmd = &cobra.Command{
 		}
 
 		content := GenerateIngress(cfg)
-		writeK8sFile("ingress.yaml", content)
+		if err := writeK8sFile("ingress.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -197,11 +201,17 @@ var configmapCmd = &cobra.Command{
 	Use:   "configmap",
 	Short: "Generate a Kubernetes ConfigMap manifest",
 	Long:  `Interactively create a ConfigMap with key-value pairs for application configuration.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, countStr string
-		survey.AskOne(&survey.Input{Message: "ConfigMap name:", Default: "my-app-config"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "How many data entries?", Default: "2"}, &countStr)
+		if err := ask(cmd, "name", &survey.Input{Message: "ConfigMap name:", Default: "my-app-config"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "count", &survey.Input{Message: "How many data entries?", Default: "2"}, &countStr); err != nil {
+			return err
+		}
 
 		count, _ := strconv.Atoi(strings.TrimSpace(countStr))
 		if count < 1 {
@@ -211,8 +221,12 @@ var configmapCmd = &cobra.Command{
 		data := make(map[string]string)
 		for i := 0; i < count; i++ {
 			var key, value string
-			survey.AskOne(&survey.Input{Message: fmt.Sprintf("Key #%d:", i+1)}, &key)
-			survey.AskOne(&survey.Input{Message: fmt.Sprintf("Value for '%s':", key)}, &value)
+			if err := ask(cmd, "key", &survey.Input{Message: fmt.Sprintf("Key #%d:", i+1)}, &key); err != nil {
+				return err
+			}
+			if err := ask(cmd, "value", &survey.Input{Message: fmt.Sprintf("Value for '%s':", key)}, &value); err != nil {
+				return err
+			}
 			if key != "" {
 				data[strings.TrimSpace(key)] = value
 			}
@@ -220,7 +234,10 @@ var configmapCmd = &cobra.Command{
 
 		cfg := ConfigMapConfig{Name: strings.TrimSpace(name), Namespace: strings.TrimSpace(namespace), Data: data}
 		content := GenerateConfigMap(cfg)
-		writeK8sFile("configmap.yaml", content)
+		if err := writeK8sFile("configmap.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -274,16 +291,24 @@ var secretCmd = &cobra.Command{
 	Use:   "secret",
 	Short: "Generate a Kubernetes Secret manifest",
 	Long:  `Interactively create a Kubernetes Secret with base64-encoded key-value data.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, secretType, countStr string
-		survey.AskOne(&survey.Input{Message: "Secret name:", Default: "my-app-secret"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Select{
+		if err := ask(cmd, "name", &survey.Input{Message: "Secret name:", Default: "my-app-secret"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "secret-type", &survey.Select{
 			Message: "Secret type:",
 			Options: []string{"Opaque", "kubernetes.io/tls", "kubernetes.io/dockerconfigjson", "kubernetes.io/basic-auth"},
 			Default: "Opaque",
-		}, &secretType)
-		survey.AskOne(&survey.Input{Message: "How many data entries?", Default: "2"}, &countStr)
+		}, &secretType); err != nil {
+			return err
+		}
+		if err := ask(cmd, "count", &survey.Input{Message: "How many data entries?", Default: "2"}, &countStr); err != nil {
+			return err
+		}
 
 		count, _ := strconv.Atoi(strings.TrimSpace(countStr))
 		if count < 1 {
@@ -293,8 +318,12 @@ var secretCmd = &cobra.Command{
 		data := make(map[string]string)
 		for i := 0; i < count; i++ {
 			var key, value string
-			survey.AskOne(&survey.Input{Message: fmt.Sprintf("Key #%d:", i+1)}, &key)
-			survey.AskOne(&survey.Password{Message: fmt.Sprintf("Value for '%s' (will be base64-encoded):", key)}, &value)
+			if err := ask(cmd, "key", &survey.Input{Message: fmt.Sprintf("Key #%d:", i+1)}, &key); err != nil {
+				return err
+			}
+			if err := ask(cmd, "value-env", &survey.Password{Message: fmt.Sprintf("Value for '%s' (will be base64-encoded):", key)}, &value); err != nil {
+				return err
+			}
 			if key != "" {
 				data[strings.TrimSpace(key)] = value
 			}
@@ -302,7 +331,10 @@ var secretCmd = &cobra.Command{
 
 		cfg := SecretConfig{Name: strings.TrimSpace(name), Namespace: strings.TrimSpace(namespace), Type: secretType, Data: data}
 		content := GenerateSecret(cfg)
-		writeK8sFile("secret.yaml", content)
+		if err := writeK8sFile("secret.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -311,13 +343,13 @@ var secretCmd = &cobra.Command{
 // ============================================================================
 
 type HPAConfig struct {
-	Name            string
-	Namespace       string
+	Name             string
+	Namespace        string
 	TargetDeployment string
-	MinReplicas     int
-	MaxReplicas     int
-	CPUPercent      int
-	MemoryPercent   int
+	MinReplicas      int
+	MaxReplicas      int
+	CPUPercent       int
+	MemoryPercent    int
 }
 
 func GenerateHPA(cfg HPAConfig) string {
@@ -393,21 +425,37 @@ var hpaCmd = &cobra.Command{
 	Use:   "hpa",
 	Short: "Generate a Kubernetes HorizontalPodAutoscaler manifest",
 	Long:  `Interactively create an HPA with CPU/memory scaling targets for a Deployment.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, target, minStr, maxStr, cpuStr, memStr string
 		var addMemory bool
 
-		survey.AskOne(&survey.Input{Message: "HPA name:", Default: "my-app-hpa"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "Target Deployment name:", Default: "my-app-deployment"}, &target)
-		survey.AskOne(&survey.Input{Message: "Min replicas:", Default: "1"}, &minStr)
-		survey.AskOne(&survey.Input{Message: "Max replicas:", Default: "10"}, &maxStr)
-		survey.AskOne(&survey.Input{Message: "Target CPU utilization %:", Default: "70"}, &cpuStr)
-		survey.AskOne(&survey.Confirm{Message: "Add memory-based scaling?", Default: false}, &addMemory)
+		if err := ask(cmd, "name", &survey.Input{Message: "HPA name:", Default: "my-app-hpa"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "target", &survey.Input{Message: "Target Deployment name:", Default: "my-app-deployment"}, &target); err != nil {
+			return err
+		}
+		if err := ask(cmd, "min", &survey.Input{Message: "Min replicas:", Default: "1"}, &minStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "max", &survey.Input{Message: "Max replicas:", Default: "10"}, &maxStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "cpu", &survey.Input{Message: "Target CPU utilization %:", Default: "70"}, &cpuStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "add-memory", &survey.Confirm{Message: "Add memory-based scaling?", Default: false}, &addMemory); err != nil {
+			return err
+		}
 
 		memPct := 0
 		if addMemory {
-			survey.AskOne(&survey.Input{Message: "Target Memory utilization %:", Default: "80"}, &memStr)
+			if err := ask(cmd, "mem", &survey.Input{Message: "Target Memory utilization %:", Default: "80"}, &memStr); err != nil {
+				return err
+			}
 			memPct, _ = strconv.Atoi(strings.TrimSpace(memStr))
 		}
 
@@ -416,16 +464,19 @@ var hpaCmd = &cobra.Command{
 		cpuPct, _ := strconv.Atoi(strings.TrimSpace(cpuStr))
 
 		cfg := HPAConfig{
-			Name:            strings.TrimSpace(name),
-			Namespace:       strings.TrimSpace(namespace),
+			Name:             strings.TrimSpace(name),
+			Namespace:        strings.TrimSpace(namespace),
 			TargetDeployment: strings.TrimSpace(target),
-			MinReplicas:     minR,
-			MaxReplicas:     maxR,
-			CPUPercent:      cpuPct,
-			MemoryPercent:   memPct,
+			MinReplicas:      minR,
+			MaxReplicas:      maxR,
+			CPUPercent:       cpuPct,
+			MemoryPercent:    memPct,
 		}
 		content := GenerateHPA(cfg)
-		writeK8sFile("hpa.yaml", content)
+		if err := writeK8sFile("hpa.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -495,16 +546,28 @@ var cronjobCmd = &cobra.Command{
 	Use:   "cronjob",
 	Short: "Generate a Kubernetes CronJob manifest",
 	Long:  `Interactively create a CronJob with schedule, image, and command configuration.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, schedule, image, cmdStr string
 		var suspend bool
 
-		survey.AskOne(&survey.Input{Message: "CronJob name:", Default: "my-cronjob"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "Cron schedule (e.g. '*/5 * * * *'):", Default: "0 * * * *"}, &schedule)
-		survey.AskOne(&survey.Input{Message: "Container image:", Default: "busybox:latest"}, &image)
-		survey.AskOne(&survey.Input{Message: "Command (space-separated, e.g. '/bin/sh -c echo hello'):"}, &cmdStr)
-		survey.AskOne(&survey.Confirm{Message: "Start suspended?", Default: false}, &suspend)
+		if err := ask(cmd, "name", &survey.Input{Message: "CronJob name:", Default: "my-cronjob"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "schedule", &survey.Input{Message: "Cron schedule (e.g. '*/5 * * * *'):", Default: "0 * * * *"}, &schedule); err != nil {
+			return err
+		}
+		if err := ask(cmd, "image", &survey.Input{Message: "Container image:", Default: "busybox:latest"}, &image); err != nil {
+			return err
+		}
+		if err := ask(cmd, "cmd", &survey.Input{Message: "Command (space-separated, e.g. '/bin/sh -c echo hello'):"}, &cmdStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "suspend", &survey.Confirm{Message: "Start suspended?", Default: false}, &suspend); err != nil {
+			return err
+		}
 
 		var command []string
 		if strings.TrimSpace(cmdStr) != "" {
@@ -520,7 +583,10 @@ var cronjobCmd = &cobra.Command{
 			Suspend:   suspend,
 		}
 		content := GenerateCronJob(cfg)
-		writeK8sFile("cronjob.yaml", content)
+		if err := writeK8sFile("cronjob.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -582,18 +648,28 @@ var pvcCmd = &cobra.Command{
 	Use:   "pvc",
 	Short: "Generate a Kubernetes PersistentVolumeClaim manifest",
 	Long:  `Interactively create a PVC with storage class, access mode, and size configuration.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, storageClass, accessMode, size string
 
-		survey.AskOne(&survey.Input{Message: "PVC name:", Default: "my-app-pvc"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "Storage class (blank for cluster default):"}, &storageClass)
-		survey.AskOne(&survey.Select{
+		if err := ask(cmd, "name", &survey.Input{Message: "PVC name:", Default: "my-app-pvc"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "storage-class", &survey.Input{Message: "Storage class (blank for cluster default):"}, &storageClass); err != nil {
+			return err
+		}
+		if err := ask(cmd, "access-mode", &survey.Select{
 			Message: "Access mode:",
 			Options: []string{"ReadWriteOnce", "ReadOnlyMany", "ReadWriteMany"},
 			Default: "ReadWriteOnce",
-		}, &accessMode)
-		survey.AskOne(&survey.Input{Message: "Storage size (e.g. 1Gi, 10Gi, 100Gi):", Default: "1Gi"}, &size)
+		}, &accessMode); err != nil {
+			return err
+		}
+		if err := ask(cmd, "size", &survey.Input{Message: "Storage size (e.g. 1Gi, 10Gi, 100Gi):", Default: "1Gi"}, &size); err != nil {
+			return err
+		}
 
 		cfg := PVCConfig{
 			Name:         strings.TrimSpace(name),
@@ -603,7 +679,10 @@ var pvcCmd = &cobra.Command{
 			Size:         strings.TrimSpace(size),
 		}
 		content := GeneratePVC(cfg)
-		writeK8sFile("pvc.yaml", content)
+		if err := writeK8sFile("pvc.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -705,16 +784,30 @@ var statefulsetCmd = &cobra.Command{
 	Use:   "statefulset",
 	Short: "Generate a Kubernetes StatefulSet manifest",
 	Long:  `Interactively create a StatefulSet with persistent volume claim templates for stateful workloads.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, image, replicasStr, portStr, serviceName, storageSize string
 
-		survey.AskOne(&survey.Input{Message: "StatefulSet app name:", Default: "my-app"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "Container image:", Default: "postgres:16-alpine"}, &image)
-		survey.AskOne(&survey.Input{Message: "Replicas:", Default: "3"}, &replicasStr)
-		survey.AskOne(&survey.Input{Message: "Container port:", Default: "5432"}, &portStr)
-		survey.AskOne(&survey.Input{Message: "Headless service name:", Default: strings.TrimSpace(name) + "-service"}, &serviceName)
-		survey.AskOne(&survey.Input{Message: "PVC storage size per pod:", Default: "10Gi"}, &storageSize)
+		if err := ask(cmd, "name", &survey.Input{Message: "StatefulSet app name:", Default: "my-app"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "image", &survey.Input{Message: "Container image:", Default: "postgres:16-alpine"}, &image); err != nil {
+			return err
+		}
+		if err := ask(cmd, "replicas", &survey.Input{Message: "Replicas:", Default: "3"}, &replicasStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "port", &survey.Input{Message: "Container port:", Default: "5432"}, &portStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "service-name", &survey.Input{Message: "Headless service name:", Default: strings.TrimSpace(name) + "-service"}, &serviceName); err != nil {
+			return err
+		}
+		if err := ask(cmd, "storage-size", &survey.Input{Message: "PVC storage size per pod:", Default: "10Gi"}, &storageSize); err != nil {
+			return err
+		}
 
 		replicas, _ := strconv.Atoi(strings.TrimSpace(replicasStr))
 		port, _ := strconv.Atoi(strings.TrimSpace(portStr))
@@ -729,7 +822,10 @@ var statefulsetCmd = &cobra.Command{
 			StorageSize:   strings.TrimSpace(storageSize),
 		}
 		content := GenerateStatefulSet(cfg)
-		writeK8sFile("statefulset.yaml", content)
+		if err := writeK8sFile("statefulset.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -804,15 +900,25 @@ var daemonsetCmd = &cobra.Command{
 	Use:   "daemonset",
 	Short: "Generate a Kubernetes DaemonSet manifest",
 	Long:  `Interactively create a DaemonSet that runs a pod on every node in the cluster.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, image, portStr string
 		var hostNet bool
 
-		survey.AskOne(&survey.Input{Message: "DaemonSet name:", Default: "my-daemonset"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "Container image:", Default: "fluentd:latest"}, &image)
-		survey.AskOne(&survey.Input{Message: "Container port (0 for none):", Default: "0"}, &portStr)
-		survey.AskOne(&survey.Confirm{Message: "Use host network?", Default: false}, &hostNet)
+		if err := ask(cmd, "name", &survey.Input{Message: "DaemonSet name:", Default: "my-daemonset"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "image", &survey.Input{Message: "Container image:", Default: "fluentd:latest"}, &image); err != nil {
+			return err
+		}
+		if err := ask(cmd, "port", &survey.Input{Message: "Container port (0 for none):", Default: "0"}, &portStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "host-net", &survey.Confirm{Message: "Use host network?", Default: false}, &hostNet); err != nil {
+			return err
+		}
 
 		port, _ := strconv.Atoi(strings.TrimSpace(portStr))
 
@@ -824,7 +930,10 @@ var daemonsetCmd = &cobra.Command{
 			HostNetwork:   hostNet,
 		}
 		content := GenerateDaemonSet(cfg)
-		writeK8sFile("daemonset.yaml", content)
+		if err := writeK8sFile("daemonset.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -833,13 +942,13 @@ var daemonsetCmd = &cobra.Command{
 // ============================================================================
 
 type JobConfig struct {
-	Name           string
-	Namespace      string
-	Image          string
-	Command        []string
-	BackoffLimit   int
-	Completions    int
-	Parallelism    int
+	Name         string
+	Namespace    string
+	Image        string
+	Command      []string
+	BackoffLimit int
+	Completions  int
+	Parallelism  int
 }
 
 func GenerateJob(cfg JobConfig) string {
@@ -899,16 +1008,30 @@ var jobCmd = &cobra.Command{
 	Use:   "job",
 	Short: "Generate a Kubernetes Job manifest",
 	Long:  `Interactively create a one-off Job with completions, parallelism, and backoff configuration.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, image, cmdStr, backoffStr, compStr, parallelStr string
 
-		survey.AskOne(&survey.Input{Message: "Job name:", Default: "my-job"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "Container image:", Default: "busybox:latest"}, &image)
-		survey.AskOne(&survey.Input{Message: "Command (space-separated):", Default: "/bin/sh -c echo done"}, &cmdStr)
-		survey.AskOne(&survey.Input{Message: "Backoff limit:", Default: "4"}, &backoffStr)
-		survey.AskOne(&survey.Input{Message: "Completions (0 for default):", Default: "1"}, &compStr)
-		survey.AskOne(&survey.Input{Message: "Parallelism (0 for default):", Default: "1"}, &parallelStr)
+		if err := ask(cmd, "name", &survey.Input{Message: "Job name:", Default: "my-job"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "image", &survey.Input{Message: "Container image:", Default: "busybox:latest"}, &image); err != nil {
+			return err
+		}
+		if err := ask(cmd, "cmd", &survey.Input{Message: "Command (space-separated):", Default: "/bin/sh -c echo done"}, &cmdStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "backoff", &survey.Input{Message: "Backoff limit:", Default: "4"}, &backoffStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "comp", &survey.Input{Message: "Completions (0 for default):", Default: "1"}, &compStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "parallel", &survey.Input{Message: "Parallelism (0 for default):", Default: "1"}, &parallelStr); err != nil {
+			return err
+		}
 
 		backoff, _ := strconv.Atoi(strings.TrimSpace(backoffStr))
 		comp, _ := strconv.Atoi(strings.TrimSpace(compStr))
@@ -929,7 +1052,10 @@ var jobCmd = &cobra.Command{
 			Parallelism:  parallel,
 		}
 		content := GenerateJob(cfg)
-		writeK8sFile("job.yaml", content)
+		if err := writeK8sFile("job.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -960,10 +1086,14 @@ var namespaceCmd = &cobra.Command{
 	Use:   "namespace",
 	Short: "Generate a Kubernetes Namespace manifest",
 	Long:  `Create a Namespace manifest with optional labels.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, labelsStr string
-		survey.AskOne(&survey.Input{Message: "Namespace name:", Default: "my-namespace"}, &name)
-		survey.AskOne(&survey.Input{Message: "Labels (comma-separated key=value, blank for none):"}, &labelsStr)
+		if err := ask(cmd, "name", &survey.Input{Message: "Namespace name:", Default: "my-namespace"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "labels", &survey.Input{Message: "Labels (comma-separated key=value, blank for none):"}, &labelsStr); err != nil {
+			return err
+		}
 
 		labels := make(map[string]string)
 		if strings.TrimSpace(labelsStr) != "" {
@@ -976,7 +1106,10 @@ var namespaceCmd = &cobra.Command{
 		}
 
 		content := GenerateNamespace(strings.TrimSpace(name), labels)
-		writeK8sFile("namespace.yaml", content)
+		if err := writeK8sFile("namespace.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -985,10 +1118,10 @@ var namespaceCmd = &cobra.Command{
 // ============================================================================
 
 type RBACConfig struct {
-	Name            string
-	Namespace       string
-	ClusterWide     bool
-	Rules           []RBACRule
+	Name        string
+	Namespace   string
+	ClusterWide bool
+	Rules       []RBACRule
 }
 
 type RBACRule struct {
@@ -1095,23 +1228,33 @@ var rbacCmd = &cobra.Command{
 	Use:   "rbac",
 	Short: "Generate ServiceAccount, Role, and RoleBinding manifests",
 	Long:  `Interactively create RBAC resources: ServiceAccount, Role/ClusterRole, and RoleBinding/ClusterRoleBinding.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace string
 		var clusterWide bool
 
-		survey.AskOne(&survey.Input{Message: "App/ServiceAccount base name:", Default: "my-app"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace:", Default: "default"}, &namespace)
-		survey.AskOne(&survey.Confirm{Message: "Cluster-wide permissions (ClusterRole)?", Default: false}, &clusterWide)
+		if err := ask(cmd, "name", &survey.Input{Message: "App/ServiceAccount base name:", Default: "my-app"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace:", Default: "default"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "cluster-wide", &survey.Confirm{Message: "Cluster-wide permissions (ClusterRole)?", Default: false}, &clusterWide); err != nil {
+			return err
+		}
 
 		var resourcesStr, verbsStr string
-		survey.AskOne(&survey.Input{
+		if err := ask(cmd, "resources", &survey.Input{
 			Message: "Resources (comma-separated, e.g. pods,services,configmaps):",
 			Default: "pods,services,configmaps",
-		}, &resourcesStr)
-		survey.AskOne(&survey.Input{
+		}, &resourcesStr); err != nil {
+			return err
+		}
+		if err := ask(cmd, "verbs", &survey.Input{
 			Message: "Verbs (comma-separated, e.g. get,list,watch,create,update,delete):",
 			Default: "get,list,watch",
-		}, &verbsStr)
+		}, &verbsStr); err != nil {
+			return err
+		}
 
 		resources := splitTrimmed(resourcesStr, ",")
 		verbs := splitTrimmed(verbsStr, ",")
@@ -1125,7 +1268,10 @@ var rbacCmd = &cobra.Command{
 			},
 		}
 		content := GenerateRBAC(cfg)
-		writeK8sFile("rbac.yaml", content)
+		if err := writeK8sFile("rbac.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -1134,12 +1280,12 @@ var rbacCmd = &cobra.Command{
 // ============================================================================
 
 type NetworkPolicyConfig struct {
-	Name       string
-	Namespace  string
-	PodLabel   string
+	Name        string
+	Namespace   string
+	PodLabel    string
 	IngressFrom string // "all", "same-namespace", "specific-label"
 	EgressTo    string // "all", "deny-all"
-	Port       int
+	Port        int
 }
 
 func GenerateNetworkPolicy(cfg NetworkPolicyConfig) string {
@@ -1212,23 +1358,35 @@ var netpolCmd = &cobra.Command{
 	Use:   "netpol",
 	Short: "Generate a Kubernetes NetworkPolicy manifest",
 	Long:  `Interactively create a NetworkPolicy to control ingress and egress traffic for pods.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var name, namespace, podLabel, ingressFrom, egressTo, portStr string
 
-		survey.AskOne(&survey.Input{Message: "NetworkPolicy name:", Default: "my-app-netpol"}, &name)
-		survey.AskOne(&survey.Input{Message: "Namespace (blank for default):"}, &namespace)
-		survey.AskOne(&survey.Input{Message: "Target pod label (app=?):", Default: "my-app"}, &podLabel)
-		survey.AskOne(&survey.Select{
+		if err := ask(cmd, "name", &survey.Input{Message: "NetworkPolicy name:", Default: "my-app-netpol"}, &name); err != nil {
+			return err
+		}
+		if err := ask(cmd, "namespace", &survey.Input{Message: "Namespace (blank for default):"}, &namespace); err != nil {
+			return err
+		}
+		if err := ask(cmd, "pod-label", &survey.Input{Message: "Target pod label (app=?):", Default: "my-app"}, &podLabel); err != nil {
+			return err
+		}
+		if err := ask(cmd, "ingress-from", &survey.Select{
 			Message: "Allow ingress from:",
 			Options: []string{"all", "same-namespace", "deny-all"},
 			Default: "same-namespace",
-		}, &ingressFrom)
-		survey.AskOne(&survey.Select{
+		}, &ingressFrom); err != nil {
+			return err
+		}
+		if err := ask(cmd, "egress-to", &survey.Select{
 			Message: "Allow egress to:",
 			Options: []string{"all", "deny-all"},
 			Default: "all",
-		}, &egressTo)
-		survey.AskOne(&survey.Input{Message: "Ingress port (0 for any):", Default: "0"}, &portStr)
+		}, &egressTo); err != nil {
+			return err
+		}
+		if err := ask(cmd, "port", &survey.Input{Message: "Ingress port (0 for any):", Default: "0"}, &portStr); err != nil {
+			return err
+		}
 
 		port, _ := strconv.Atoi(strings.TrimSpace(portStr))
 
@@ -1241,7 +1399,10 @@ var netpolCmd = &cobra.Command{
 			Port:        port,
 		}
 		content := GenerateNetworkPolicy(cfg)
-		writeK8sFile("networkpolicy.yaml", content)
+		if err := writeK8sFile("networkpolicy.yaml", content); err != nil {
+			return err
+		}
+		return nil
 	},
 }
 
@@ -1249,19 +1410,18 @@ var netpolCmd = &cobra.Command{
 // Shared helpers
 // ============================================================================
 
-func writeK8sFile(filename, content string) {
+func writeK8sFile(filename, content string) error {
 	k8sDir := "k8s"
 	if err := os.MkdirAll(k8sDir, 0755); err != nil {
-		fmt.Printf("Error creating directory %s: %v\n", k8sDir, err)
-		return
+		return fmt.Errorf("creating directory %s: %w", k8sDir, err)
 	}
 
 	outPath := filepath.Join(k8sDir, filename)
 	if err := os.WriteFile(outPath, []byte(content), 0644); err != nil {
-		fmt.Printf("Error writing %s: %v\n", outPath, err)
-		return
+		return fmt.Errorf("writing %s: %w", outPath, err)
 	}
 	fmt.Printf("✓ Generated %s\n", filepath.ToSlash(outPath))
+	return nil
 }
 
 func splitTrimmed(s string, sep string) []string {

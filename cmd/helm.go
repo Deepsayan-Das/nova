@@ -29,19 +29,31 @@ var helmCmd = &cobra.Command{
   - .helmignore
 
 This provides a production-ready Helm chart that can be customized and deployed.`,
-	Run: runHelm,
+	RunE: runHelm,
 }
 
-func runHelm(cmd *cobra.Command, args []string) {
+func runHelm(cmd *cobra.Command, args []string) error {
 	var chartName, description, appVersion, chartVersion string
 	var port, replicas string
 
-	survey.AskOne(&survey.Input{Message: "Chart name:", Default: "my-app"}, &chartName)
-	survey.AskOne(&survey.Input{Message: "Description:", Default: "A Helm chart for Kubernetes"}, &description)
-	survey.AskOne(&survey.Input{Message: "Chart version:", Default: "0.1.0"}, &chartVersion)
-	survey.AskOne(&survey.Input{Message: "Application version:", Default: "1.0.0"}, &appVersion)
-	survey.AskOne(&survey.Input{Message: "Default container port:", Default: "8080"}, &port)
-	survey.AskOne(&survey.Input{Message: "Default replica count:", Default: "2"}, &replicas)
+	if err := ask(cmd, "chart-name", &survey.Input{Message: "Chart name:", Default: "my-app"}, &chartName); err != nil {
+		return err
+	}
+	if err := ask(cmd, "description", &survey.Input{Message: "Description:", Default: "A Helm chart for Kubernetes"}, &description); err != nil {
+		return err
+	}
+	if err := ask(cmd, "chart-version", &survey.Input{Message: "Chart version:", Default: "0.1.0"}, &chartVersion); err != nil {
+		return err
+	}
+	if err := ask(cmd, "app-version", &survey.Input{Message: "Application version:", Default: "1.0.0"}, &appVersion); err != nil {
+		return err
+	}
+	if err := ask(cmd, "port", &survey.Input{Message: "Default container port:", Default: "8080"}, &port); err != nil {
+		return err
+	}
+	if err := ask(cmd, "replicas", &survey.Input{Message: "Default replica count:", Default: "2"}, &replicas); err != nil {
+		return err
+	}
 
 	chartName = strings.TrimSpace(chartName)
 	chartDir := filepath.Join("helm", chartName)
@@ -49,8 +61,7 @@ func runHelm(cmd *cobra.Command, args []string) {
 
 	for _, dir := range []string{chartDir, templatesDir} {
 		if err := os.MkdirAll(dir, 0755); err != nil {
-			fmt.Printf("Error creating directory %s: %v\n", dir, err)
-			return
+			return fmt.Errorf("creating directory %s: %w", dir, err)
 		}
 	}
 
@@ -67,7 +78,9 @@ maintainers:
   - name: Your Name
     email: your-email@example.com
 `, chartName, description, chartVersion, appVersion)
-	writeHelmFile(chartDir, "Chart.yaml", chartYaml)
+	if err := writeHelmFile(chartDir, "Chart.yaml", chartYaml); err != nil {
+		return err
+	}
 	generated++
 
 	// values.yaml
@@ -132,7 +145,9 @@ configMap:
   enabled: false
   data: {}
 `, chartName, replicas, port, chartName)
-	writeHelmFile(chartDir, "values.yaml", valuesYaml)
+	if err := writeHelmFile(chartDir, "values.yaml", valuesYaml); err != nil {
+		return err
+	}
 	generated++
 
 	// templates/_helpers.tpl
@@ -197,7 +212,9 @@ Create the name of the service account to use
 {{- end }}
 {{- end }}
 `, chartName, chartName, chartName, chartName, chartName, chartName, chartName, chartName, chartName, chartName)
-	writeHelmFile(templatesDir, "_helpers.tpl", helpersTpl)
+	if err := writeHelmFile(templatesDir, "_helpers.tpl", helpersTpl); err != nil {
+		return err
+	}
 	generated++
 
 	// templates/deployment.yaml
@@ -267,7 +284,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
 `, chartName, chartName, chartName, chartName, chartName)
-	writeHelmFile(templatesDir, "deployment.yaml", deploymentTpl)
+	if err := writeHelmFile(templatesDir, "deployment.yaml", deploymentTpl); err != nil {
+		return err
+	}
 	generated++
 
 	// templates/service.yaml
@@ -287,7 +306,9 @@ spec:
   selector:
     {{- include "%s.selectorLabels" . | nindent 4 }}
 `, chartName, chartName, chartName)
-	writeHelmFile(templatesDir, "service.yaml", serviceTpl)
+	if err := writeHelmFile(templatesDir, "service.yaml", serviceTpl); err != nil {
+		return err
+	}
 	generated++
 
 	// templates/ingress.yaml
@@ -333,7 +354,9 @@ spec:
     {{- end }}
 {{- end }}
 `, chartName, chartName, chartName)
-	writeHelmFile(templatesDir, "ingress.yaml", ingressTpl)
+	if err := writeHelmFile(templatesDir, "ingress.yaml", ingressTpl); err != nil {
+		return err
+	}
 	generated++
 
 	// templates/hpa.yaml
@@ -370,7 +393,9 @@ spec:
     {{- end }}
 {{- end }}
 `, chartName, chartName, chartName)
-	writeHelmFile(templatesDir, "hpa.yaml", hpaTpl)
+	if err := writeHelmFile(templatesDir, "hpa.yaml", hpaTpl); err != nil {
+		return err
+	}
 	generated++
 
 	// templates/serviceaccount.yaml
@@ -387,7 +412,9 @@ metadata:
   {{- end }}
 {{- end }}
 `, chartName, chartName)
-	writeHelmFile(templatesDir, "serviceaccount.yaml", saTpl)
+	if err := writeHelmFile(templatesDir, "serviceaccount.yaml", saTpl); err != nil {
+		return err
+	}
 	generated++
 
 	// templates/NOTES.txt
@@ -406,7 +433,9 @@ metadata:
   echo "Visit http://127.0.0.1:{{ .Values.service.port }}"
 {{- end }}
 `, chartName, chartName, chartName)
-	writeHelmFile(templatesDir, "NOTES.txt", notesTxt)
+	if err := writeHelmFile(templatesDir, "NOTES.txt", notesTxt); err != nil {
+		return err
+	}
 	generated++
 
 	// .helmignore
@@ -424,21 +453,24 @@ metadata:
 *.tmproj
 .vscode/
 `
-	writeHelmFile(chartDir, ".helmignore", helmignore)
+	if err := writeHelmFile(chartDir, ".helmignore", helmignore); err != nil {
+		return err
+	}
 	generated++
 
 	fmt.Printf("\n✓ Generated Helm chart with %d files in %s/\n", generated, filepath.ToSlash(chartDir))
 	fmt.Printf("  Install with: helm install %s %s/\n", chartName, filepath.ToSlash(chartDir))
 	fmt.Printf("  Package with: helm package %s/\n", filepath.ToSlash(chartDir))
+	return nil
 }
 
-func writeHelmFile(dir, filename, content string) {
+func writeHelmFile(dir, filename, content string) error {
 	outPath := filepath.Join(dir, filename)
 	if err := os.WriteFile(outPath, []byte(content), 0644); err != nil {
-		fmt.Printf("Error writing %s: %v\n", outPath, err)
-		return
+		return fmt.Errorf("writing %s: %w", outPath, err)
 	}
 	fmt.Printf("  ✓ %s\n", filepath.ToSlash(outPath))
+	return nil
 }
 
 func init() {

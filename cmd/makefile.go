@@ -17,28 +17,32 @@ var makefileCmd = &cobra.Command{
 	Short: "Generate a Makefile or Taskfile for your project",
 	Long: `makefile generates a Makefile with common targets tailored to your project
 language. Includes build, test, lint, clean, docker, and run targets.`,
-	Run: runMakefile,
+	RunE: runMakefile,
 }
 
-func runMakefile(cmd *cobra.Command, args []string) {
+func runMakefile(cmd *cobra.Command, args []string) error {
 	var lang, appName string
 
-	survey.AskOne(&survey.Select{
+	if err := ask(cmd, "language", &survey.Select{
 		Message: "Project language:",
 		Options: []string{"go", "node", "python", "rust", "java", "generic"},
 		Default: "go",
-	}, &lang)
+	}, &lang); err != nil {
+		return err
+	}
 
-	survey.AskOne(&survey.Input{Message: "Application name:", Default: "my-app"}, &appName)
+	if err := ask(cmd, "app-name", &survey.Input{Message: "Application name:", Default: "my-app"}, &appName); err != nil {
+		return err
+	}
 	appName = strings.TrimSpace(appName)
 
 	content := generateMakefile(lang, appName)
 
 	if err := os.WriteFile("Makefile", []byte(content), 0644); err != nil {
-		fmt.Printf("Error writing Makefile: %v\n", err)
-		return
+		return fmt.Errorf("writing Makefile: %w", err)
 	}
 	fmt.Println("✓ Generated Makefile")
+	return nil
 }
 
 func generateMakefile(lang, appName string) string {

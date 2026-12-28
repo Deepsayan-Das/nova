@@ -24,43 +24,57 @@ Supported providers:
   - Jenkinsfile (Jenkinsfile)
 
 The generated pipeline includes build, test, lint, and optional Docker build/push stages.`,
-	Run: runCI,
+	RunE: runCI,
 }
 
-func runCI(cmd *cobra.Command, args []string) {
+func runCI(cmd *cobra.Command, args []string) error {
 	var provider, lang string
 	var addDocker, addDeploy bool
 
-	survey.AskOne(&survey.Select{
+	if err := ask(cmd, "provider", &survey.Select{
 		Message: "CI/CD provider:",
 		Options: []string{"GitHub Actions", "GitLab CI", "Jenkinsfile"},
 		Default: "GitHub Actions",
-	}, &provider)
+	}, &provider); err != nil {
+		return err
+	}
 
-	survey.AskOne(&survey.Select{
+	if err := ask(cmd, "language", &survey.Select{
 		Message: "Project language:",
 		Options: []string{"go", "node", "python", "rust", "java", "generic"},
 		Default: "go",
-	}, &lang)
+	}, &lang); err != nil {
+		return err
+	}
 
-	survey.AskOne(&survey.Confirm{Message: "Add Docker build & push stage?", Default: true}, &addDocker)
-	survey.AskOne(&survey.Confirm{Message: "Add deploy stage (placeholder)?", Default: false}, &addDeploy)
+	if err := ask(cmd, "add-docker", &survey.Confirm{Message: "Add Docker build & push stage?", Default: true}, &addDocker); err != nil {
+		return err
+	}
+	if err := ask(cmd, "add-deploy", &survey.Confirm{Message: "Add deploy stage (placeholder)?", Default: false}, &addDeploy); err != nil {
+		return err
+	}
 
 	switch provider {
 	case "GitHub Actions":
-		generateGitHubActions(lang, addDocker, addDeploy)
+		if err := generateGitHubActions(lang, addDocker, addDeploy); err != nil {
+			return err
+		}
 	case "GitLab CI":
-		generateGitLabCI(lang, addDocker, addDeploy)
+		if err := generateGitLabCI(lang, addDocker, addDeploy); err != nil {
+			return err
+		}
 	case "Jenkinsfile":
-		generateJenkinsfile(lang, addDocker, addDeploy)
+		if err := generateJenkinsfile(lang, addDocker, addDeploy); err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func generateGitHubActions(lang string, addDocker, addDeploy bool) {
+func generateGitHubActions(lang string, addDocker, addDeploy bool) error {
 	dir := filepath.Join(".github", "workflows")
 	if err := os.MkdirAll(dir, 0755); err != nil {
-		fmt.Printf("Error creating directory: %v\n", err)
-		return
+		return fmt.Errorf("creating directory: %w", err)
 	}
 
 	var buildSteps, testSteps, lintSteps string
@@ -237,13 +251,13 @@ jobs:
 
 	outPath := filepath.Join(dir, "ci.yml")
 	if err := os.WriteFile(outPath, []byte(sb.String()), 0644); err != nil {
-		fmt.Printf("Error writing CI file: %v\n", err)
-		return
+		return fmt.Errorf("writing CI file: %w", err)
 	}
 	fmt.Printf("✓ Generated GitHub Actions workflow at %s\n", filepath.ToSlash(outPath))
+	return nil
 }
 
-func generateGitLabCI(lang string, addDocker, addDeploy bool) {
+func generateGitLabCI(lang string, addDocker, addDeploy bool) error {
 	var buildScript, testScript, lintScript string
 
 	switch lang {
@@ -337,13 +351,13 @@ deploy:
 
 	outPath := ".gitlab-ci.yml"
 	if err := os.WriteFile(outPath, []byte(sb.String()), 0644); err != nil {
-		fmt.Printf("Error writing CI file: %v\n", err)
-		return
+		return fmt.Errorf("writing CI file: %w", err)
 	}
 	fmt.Printf("✓ Generated GitLab CI config at %s\n", outPath)
+	return nil
 }
 
-func generateJenkinsfile(lang string, addDocker, addDeploy bool) {
+func generateJenkinsfile(lang string, addDocker, addDeploy bool) error {
 	var buildCmd, testCmd, lintCmd string
 
 	switch lang {
@@ -448,10 +462,10 @@ func generateJenkinsfile(lang string, addDocker, addDeploy bool) {
 
 	outPath := "Jenkinsfile"
 	if err := os.WriteFile(outPath, []byte(sb.String()), 0644); err != nil {
-		fmt.Printf("Error writing Jenkinsfile: %v\n", err)
-		return
+		return fmt.Errorf("writing Jenkinsfile: %w", err)
 	}
 	fmt.Printf("✓ Generated Jenkinsfile at %s\n", outPath)
+	return nil
 }
 
 func init() {

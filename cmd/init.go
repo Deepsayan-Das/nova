@@ -151,6 +151,9 @@ func runInit(cmd *cobra.Command, args []string) {
 }
 
 func promptUser(prompt string) (string, error) {
+	if nonInteractive {
+		return "", fmt.Errorf("provide a new or empty directory path in non-interactive mode")
+	}
 	if prompt != "" {
 		fmt.Print(prompt)
 	}

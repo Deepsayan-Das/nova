@@ -134,7 +134,7 @@ var manifestCmd = &cobra.Command{
 	Use:   "manifest",
 	Short: "Generate Kubernetes Deployment and Service manifests",
 	Long:  `Interactively prompt for Kubernetes app name, container image, replicas, ports, and service type, and write deployment.yaml and service.yaml inside ./k8s.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var qs = []*survey.Question{
 			{
 				Name: "app_name",
@@ -181,10 +181,9 @@ var manifestCmd = &cobra.Command{
 			ServiceType   string `survey:"service_type"`
 		}{}
 
-		err := survey.Ask(qs, &answers)
+		err := askForm(cmd, qs, map[string]any{"app_name": &answers.AppName, "image": &answers.Image, "replicas": &answers.Replicas, "container_port": &answers.ContainerPort, "service_type": &answers.ServiceType})
 		if err != nil {
-			fmt.Println(err)
-			return
+			return err
 		}
 
 		replicas, _ := strconv.Atoi(answers.Replicas)
@@ -203,8 +202,7 @@ var manifestCmd = &cobra.Command{
 		k8sDir := "k8s"
 		err = os.MkdirAll(k8sDir, 0755)
 		if err != nil {
-			fmt.Printf("Error creating directory %s: %v\n", k8sDir, err)
-			return
+			return fmt.Errorf("creating directory %s: %w", k8sDir, err)
 		}
 
 		depPath := filepath.Join(k8sDir, "deployment.yaml")
@@ -212,17 +210,16 @@ var manifestCmd = &cobra.Command{
 
 		err = os.WriteFile(depPath, []byte(depYaml), 0644)
 		if err != nil {
-			fmt.Printf("Error writing %s: %v\n", depPath, err)
-			return
+			return fmt.Errorf("writing %s: %w", depPath, err)
 		}
 
 		err = os.WriteFile(svcPath, []byte(svcYaml), 0644)
 		if err != nil {
-			fmt.Printf("Error writing %s: %v\n", svcPath, err)
-			return
+			return fmt.Errorf("writing %s: %w", svcPath, err)
 		}
 
 		fmt.Printf("✓ Kubernetes manifests generated at %s and %s\n", filepath.ToSlash(depPath), filepath.ToSlash(svcPath))
+		return nil
 	},
 }
 

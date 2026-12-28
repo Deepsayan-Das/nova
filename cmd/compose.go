@@ -15,16 +15,16 @@ import (
 )
 
 type ServiceConfig struct {
-	Image       string            `yaml:"image,omitempty"`
-	Build       string            `yaml:"build,omitempty"`
-	Ports       []string          `yaml:"ports,omitempty"`
-	Environment map[string]string `yaml:"environment,omitempty"`
-	DependsOn   []string          `yaml:"depends_on,omitempty"`
-	Volumes     []string          `yaml:"volumes,omitempty"`
-	Networks    []string          `yaml:"networks,omitempty"`
-	Restart     string            `yaml:"restart,omitempty"`
+	Image       string             `yaml:"image,omitempty"`
+	Build       string             `yaml:"build,omitempty"`
+	Ports       []string           `yaml:"ports,omitempty"`
+	Environment map[string]string  `yaml:"environment,omitempty"`
+	DependsOn   []string           `yaml:"depends_on,omitempty"`
+	Volumes     []string           `yaml:"volumes,omitempty"`
+	Networks    []string           `yaml:"networks,omitempty"`
+	Restart     string             `yaml:"restart,omitempty"`
 	Healthcheck *HealthcheckConfig `yaml:"healthcheck,omitempty"`
-	Command     string            `yaml:"command,omitempty"`
+	Command     string             `yaml:"command,omitempty"`
 }
 
 type HealthcheckConfig struct {
@@ -35,10 +35,10 @@ type HealthcheckConfig struct {
 }
 
 type ComposeConfig struct {
-	Version  string                     `yaml:"version"`
-	Services map[string]ServiceConfig   `yaml:"services"`
-	Volumes  map[string]interface{}     `yaml:"volumes,omitempty"`
-	Networks map[string]interface{}     `yaml:"networks,omitempty"`
+	Version  string                   `yaml:"version"`
+	Services map[string]ServiceConfig `yaml:"services"`
+	Volumes  map[string]interface{}   `yaml:"volumes,omitempty"`
+	Networks map[string]interface{}   `yaml:"networks,omitempty"`
 }
 
 // GenerateCompose generates valid docker-compose YAML from ComposeConfig
@@ -58,15 +58,14 @@ var composeCmd = &cobra.Command{
 	Use:   "compose",
 	Short: "Generate a docker-compose.yml file interactively",
 	Long:  `Compose interactively creates a docker-compose.yml file with services, ports, environment variables, and dependencies.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		var countStr string
-		err := survey.AskOne(&survey.Input{
+		err := ask(cmd, "count", &survey.Input{
 			Message: "How many services to configure?",
 			Default: "1",
 		}, &countStr)
 		if err != nil {
-			fmt.Println(err)
-			return
+			return err
 		}
 
 		numServices, err := strconv.Atoi(strings.TrimSpace(countStr))
@@ -89,25 +88,23 @@ var composeCmd = &cobra.Command{
 			if i == 0 {
 				defaultName = "web"
 			}
-			err := survey.AskOne(&survey.Input{
+			err := ask(cmd, "name", &survey.Input{
 				Message: "Service name:",
 				Default: defaultName,
 			}, &name)
 			if err != nil {
-				fmt.Println(err)
-				return
+				return err
 			}
 			name = strings.TrimSpace(name)
 
 			var sourceChoice string
-			err = survey.AskOne(&survey.Select{
+			err = ask(cmd, "source", &survey.Select{
 				Message: "Source type for service:",
 				Options: []string{"Base Image", "Local Build Context (.)"},
 				Default: "Base Image",
 			}, &sourceChoice)
 			if err != nil {
-				fmt.Println(err)
-				return
+				return err
 			}
 
 			svc := ServiceConfig{}
@@ -116,23 +113,21 @@ var composeCmd = &cobra.Command{
 				svc.Build = "."
 			} else {
 				var image string
-				err := survey.AskOne(&survey.Input{
+				err := ask(cmd, "image", &survey.Input{
 					Message: "Base image (e.g. node:20-alpine, postgres:15):",
 				}, &image)
 				if err != nil {
-					fmt.Println(err)
-					return
+					return err
 				}
 				svc.Image = strings.TrimSpace(image)
 			}
 
 			var portsStr string
-			err = survey.AskOne(&survey.Input{
+			err = ask(cmd, "ports", &survey.Input{
 				Message: "Port mappings (comma-separated, e.g. 3000:3000, leave blank if none):",
 			}, &portsStr)
 			if err != nil {
-				fmt.Println(err)
-				return
+				return err
 			}
 			portsStr = strings.TrimSpace(portsStr)
 			if portsStr != "" {
@@ -146,25 +141,23 @@ var composeCmd = &cobra.Command{
 			}
 
 			var envCountStr string
-			err = survey.AskOne(&survey.Input{
+			err = ask(cmd, "env-count", &survey.Input{
 				Message: "How many environment variables for this service?",
 				Default: "0",
 			}, &envCountStr)
 			if err != nil {
-				fmt.Println(err)
-				return
+				return err
 			}
 			envCount, _ := strconv.Atoi(strings.TrimSpace(envCountStr))
 			if envCount > 0 {
 				svc.Environment = make(map[string]string)
 				for k := 0; k < envCount; k++ {
 					var kvStr string
-					err := survey.AskOne(&survey.Input{
+					err := ask(cmd, "env", &survey.Input{
 						Message: fmt.Sprintf("Environment variable #%d (KEY=VALUE):", k+1),
 					}, &kvStr)
 					if err != nil {
-						fmt.Println(err)
-						return
+						return err
 					}
 					kvStr = strings.TrimSpace(kvStr)
 					if kvStr != "" {
@@ -180,21 +173,27 @@ var composeCmd = &cobra.Command{
 
 			if len(createdNames) > 0 {
 				var deps []string
-				err := survey.AskOne(&survey.MultiSelect{
+				err := ask(cmd, "deps", &survey.MultiSelect{
 					Message: "Select dependencies (depends_on):",
 					Options: createdNames,
 				}, &deps)
-				if err == nil && len(deps) > 0 {
+				if err != nil {
+					return err
+				}
+				if len(deps) > 0 {
 					svc.DependsOn = deps
 				}
 			}
 
 			// Volumes
 			var volumesStr string
-			err = survey.AskOne(&survey.Input{
+			err = ask(cmd, "volumes", &survey.Input{
 				Message: "Volume mounts (comma-separated host:container, e.g. ./data:/var/lib/data, leave blank if none):",
 			}, &volumesStr)
-			if err == nil && strings.TrimSpace(volumesStr) != "" {
+			if err != nil {
+				return err
+			}
+			if strings.TrimSpace(volumesStr) != "" {
 				for _, v := range strings.Split(volumesStr, ",") {
 					v = strings.TrimSpace(v)
 					if v != "" {
@@ -205,27 +204,35 @@ var composeCmd = &cobra.Command{
 
 			// Restart policy
 			var restart string
-			err = survey.AskOne(&survey.Select{
+			err = ask(cmd, "restart", &survey.Select{
 				Message: "Restart policy:",
 				Options: []string{"no", "always", "on-failure", "unless-stopped"},
 				Default: "unless-stopped",
 			}, &restart)
-			if err == nil && restart != "no" {
+			if err != nil {
+				return err
+			}
+			if restart != "no" {
 				svc.Restart = restart
 			}
 
 			// Healthcheck
 			var addHealth bool
-			err = survey.AskOne(&survey.Confirm{
+			err = ask(cmd, "add-health", &survey.Confirm{
 				Message: "Add healthcheck?",
 				Default: false,
 			}, &addHealth)
-			if err == nil && addHealth {
+			if err != nil {
+				return err
+			}
+			if addHealth {
 				var healthCmd string
-				survey.AskOne(&survey.Input{
+				if err := ask(cmd, "health-cmd", &survey.Input{
 					Message: "Healthcheck command (e.g. curl -f http://localhost:3000/health):",
 					Default: "curl -f http://localhost:3000/health || exit 1",
-				}, &healthCmd)
+				}, &healthCmd); err != nil {
+					return err
+				}
 				if strings.TrimSpace(healthCmd) != "" {
 					svc.Healthcheck = &HealthcheckConfig{
 						Test:     []string{"CMD-SHELL", healthCmd},
@@ -243,11 +250,11 @@ var composeCmd = &cobra.Command{
 		composeYaml := GenerateCompose(cfg)
 		err = os.WriteFile("docker-compose.yml", []byte(composeYaml), 0644)
 		if err != nil {
-			fmt.Printf("Error writing docker-compose.yml: %v\n", err)
-			return
+			return fmt.Errorf("writing docker-compose.yml: %w", err)
 		}
 
 		fmt.Println("✓ docker-compose.yml generated at ./docker-compose.yml")
+		return nil
 	},
 }
 

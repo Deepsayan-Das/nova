@@ -50,13 +50,17 @@ Or test a specific tool (e.g. Go) by passing its name:
 		}
 		return completions, cobra.ShellCompDirectiveNoFileComp
 	},
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
+		report := healthReport{machine: jsonMode(cmd), Status: "ok", Checks: []checkResult{}}
+		machine := jsonMode(cmd)
 		green := color.New(color.FgGreen)
 		red := color.New(color.FgRed)
 		yellow := color.New(color.FgYellow)
 		cyan := color.New(color.FgCyan)
 
-		cyan.Println("==========Running HealthChecks==========")
+		if !machine {
+			cyan.Println("==========Running HealthChecks==========")
+		}
 
 		var yamlData []byte
 
@@ -69,8 +73,7 @@ Or test a specific tool (e.g. Go) by passing its name:
 
 		var config Types.DoctorConfig
 		if err := yaml.Unmarshal(yamlData, &config); err != nil {
-			red.Printf("Error parsing doctor.yaml: %v\n", err)
-			return
+			return fmt.Errorf("parsing doctor.yaml: %w", err)
 		}
 
 		checksToRun := config.Checks
@@ -96,19 +99,29 @@ Or test a specific tool (e.g. Go) by passing its name:
 						available = append(available, check.Name)
 					}
 				}
-				yellow.Printf("No matching health checks found for target(s): %s\n", strings.Join(args, ", "))
-				cyan.Printf("Available tools: %s\n", strings.Join(available, ", "))
-				cyan.Println("==========HealthChecks Completed==========")
-				return
+
+				if !machine {
+					yellow.Printf("No matching health checks found for target(s): %s\n", strings.Join(args, ", "))
+					cyan.Printf("Available tools: %s\n", strings.Join(available, ", "))
+					cyan.Println("==========HealthChecks Completed==========")
+				}
+				return fmt.Errorf("no matching checks")
 			}
 
 			checksToRun = filtered
 		}
 
+		failed := 0
 		for _, tool := range checksToRun {
-			cyan.Printf("\nTarget: %s\n", tool.Name)
+
+			if !machine {
+				cyan.Printf("\nTarget: %s\n", tool.Name)
+			}
 			if tool.Description != "" {
-				fmt.Printf("Description: %s\n", tool.Description)
+
+				if !machine {
+					fmt.Printf("Description: %s\n", tool.Description)
+				}
 			}
 
 			// Elaborate tests
@@ -117,40 +130,64 @@ Or test a specific tool (e.g. Go) by passing its name:
 					if len(t.Command) == 0 {
 						continue
 					}
-					cyan.Printf("  Checking %s [%s]...\n", t.Name, strings.Join(t.Command, " "))
+
+					if !machine {
+						cyan.Printf("  Checking %s [%s]...\n", t.Name, strings.Join(t.Command, " "))
+					}
 					comd := exec.Command(t.Command[0], t.Command[1:]...)
 					runErr := comd.Run()
+					if runErr != nil {
+						failed++
+					}
 
 					switch {
 					case runErr == nil:
-						green.Printf("  [SUCCESS] %s - %s\n", tool.Name, t.Name)
+						report.check("ok", green, "SUCCESS", "%s - %s\n", tool.Name, t.Name)
 					case errors.Is(runErr, exec.ErrNotFound):
-						red.Printf("  [NOT FOUND] %s - %s (executable '%s' not in PATH)\n", tool.Name, t.Name, t.Command[0])
+						report.check("failed", red, "NOT FOUND", "%s - %s (executable '%s' not in PATH)\n", tool.Name, t.Name, t.Command[0])
 					case errors.As(runErr, new(*exec.ExitError)):
-						yellow.Printf("  [NOT RUNNING] %s - %s (command failed)\n", tool.Name, t.Name)
+						report.check("failed", yellow, "NOT RUNNING", "%s - %s (command failed)\n", tool.Name, t.Name)
 					default:
-						red.Printf("  [FAILED] %s - %s (%v)\n", tool.Name, t.Name, runErr)
+						report.check("failed", red, "FAILED", "%s - %s (%v)\n", tool.Name, t.Name, runErr)
 					}
 				}
 			} else if len(tool.Executables) > 0 {
 				// Legacy simple executables check
-				cyan.Printf("  Checking %s...\n", tool.Name)
+
+				if !machine {
+					cyan.Printf("  Checking %s...\n", tool.Name)
+				}
 				comd := exec.Command(tool.Executables[0], tool.Executables[1:]...)
 				runErr := comd.Run()
+				if runErr != nil {
+					failed++
+				}
 
 				switch {
 				case runErr == nil:
-					green.Printf("  [SUCCESS] %s\n", tool.Name)
+					report.check("ok", green, "SUCCESS", "%s\n", tool.Name)
 				case errors.Is(runErr, exec.ErrNotFound):
-					red.Printf("  [NOT FOUND] %s — not installed or not in PATH\n", tool.Name)
+					report.check("failed", red, "NOT FOUND", "%s — not installed or not in PATH\n", tool.Name)
 				case errors.As(runErr, new(*exec.ExitError)):
-					yellow.Printf("  [NOT RUNNING] %s — command failed\n", tool.Name)
+					report.check("failed", yellow, "NOT RUNNING", "%s — command failed\n", tool.Name)
 				default:
-					red.Printf("  [FAILED] %s — %v\n", tool.Name, runErr)
+					report.check("failed", red, "FAILED", "%s — %v\n", tool.Name, runErr)
 				}
 			}
 		}
-		cyan.Println("\n==========HealthChecks Completed==========")
+
+		if !machine {
+			cyan.Println("\n==========HealthChecks Completed==========")
+		}
+		if machine {
+			if err := outputJSON(cmd, report); err != nil {
+				return err
+			}
+		}
+		if failed > 0 {
+			return fmt.Errorf("%d health checks failed", failed)
+		}
+		return nil
 	},
 }
 

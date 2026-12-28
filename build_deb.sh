@@ -31,6 +31,8 @@ Package: ${PACKAGE_NAME}
 Version: ${VERSION}-${REVISION}
 Section: utils
 Priority: optional
+Recommends: iproute2, procps
+Suggests: podman, podman-compose
 Architecture: ${ARCH}
 Maintainer: ${MAINTAINER}
 Description: ${SHORT_DESC}

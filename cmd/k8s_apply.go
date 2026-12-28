@@ -122,15 +122,17 @@ Examples:
 			os.Exit(1)
 		}
 
-		var confirm bool
-		survey.AskOne(&survey.Confirm{
-			Message: fmt.Sprintf("Delete all resources defined in '%s'?", target),
-			Default: false,
-		}, &confirm)
+		confirm, _ := cmd.Flags().GetBool("yes")
+		if !confirm && !nonInteractive {
+			survey.AskOne(&survey.Confirm{
+				Message: fmt.Sprintf("Delete all resources defined in '%s'?", target),
+				Default: false,
+			}, &confirm)
+		}
 
 		if !confirm {
-			fmt.Println("Aborted.")
-			return
+			fmt.Fprintln(os.Stderr, "Aborted. Use --yes to confirm deletion.")
+			os.Exit(1)
 		}
 
 		kubectlArgs := []string{"delete", "-f", target, "--recursive"}
@@ -157,6 +159,7 @@ func init() {
 	applyCmd.Flags().StringVarP(&applyNamespace, "namespace", "n", "", "Override namespace for all resources")
 	applyCmd.Flags().BoolVar(&applyDryRun, "dry-run", false, "Validate manifests without applying (client-side dry-run)")
 
+	deleteK8sCmd.Flags().Bool("yes", false, "Confirm resource deletion")
 	deleteK8sCmd.Flags().StringVarP(&applyNamespace, "namespace", "n", "", "Override namespace for all resources")
 
 	clusterCmd.AddCommand(applyCmd)

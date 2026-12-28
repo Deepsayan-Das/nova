@@ -24,7 +24,7 @@ var buildCmd = &cobra.Command{
 	Short: "Build a container image using Podman",
 	Long: `Builds a container image using Podman from a Dockerfile in the current directory or specified path.
 Real-time build logs are streamed directly to the terminal.`,
-	Run: func(cmd *cobra.Command, args []string) {
+	RunE: func(cmd *cobra.Command, args []string) error {
 		contextPath := "."
 		if len(args) > 0 {
 			contextPath = args[0]
@@ -40,20 +40,18 @@ Real-time build logs are streamed directly to the terminal.`,
 			dockerfilePath = filepath.Join(contextPath, buildFile)
 		}
 		if _, err := os.Stat(dockerfilePath); os.IsNotExist(err) {
-			fmt.Printf("Error: Dockerfile not found at path '%s'\n", dockerfilePath)
-			return
+			return fmt.Errorf("Dockerfile not found at path '%s'", dockerfilePath)
 		}
 
 		// Prompt for tag if not provided
 		if strings.TrimSpace(buildTag) == "" {
 			var tagAnswer string
-			err := survey.AskOne(&survey.Input{
+			err := ask(cmd, "tag", &survey.Input{
 				Message: "Image tag/name (e.g. my-app:latest):",
 				Default: "my-app:latest",
 			}, &tagAnswer)
 			if err != nil {
-				fmt.Println(err)
-				return
+				return err
 			}
 			buildTag = strings.TrimSpace(tagAnswer)
 		}
@@ -70,17 +68,16 @@ Real-time build logs are streamed directly to the terminal.`,
 
 		err := CheckPodmanInstalled()
 		if err != nil {
-			fmt.Println(err)
-			return
+			return err
 		}
 
 		_, err = RunPodmanCommand(podmanArgs, true)
 		if err != nil {
-			fmt.Printf("\nError: Podman build failed: %v\n", err)
-			return
+			return fmt.Errorf("Podman build failed: %w", err)
 		}
 
 		fmt.Printf("\n✓ Successfully built image '%s'\n", buildTag)
+		return nil
 	},
 }
 
