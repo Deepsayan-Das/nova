@@ -1,0 +1,18 @@
+goos: windows
+goarch: amd64
+pkg: github.com/Deepsayan-Das/nova/cmd
+cpu: 11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz
+BenchmarkProject/go/detect-4         	    4490	    292559 ns/op	    4681 B/op	      45 allocs/op
+BenchmarkProject/go/detect-4         	    5188	    257314 ns/op	    4681 B/op	      45 allocs/op
+BenchmarkProject/go/detect-4         	    4646	    285132 ns/op	    4681 B/op	      45 allocs/op
+BenchmarkProject/go/plan-4           	    3027	    593610 ns/op	   18243 B/op	     119 allocs/op
+BenchmarkProject/go/plan-4           	    2860	    409202 ns/op	   18243 B/op	     119 allocs/op
+BenchmarkProject/go/plan-4           	    2720	    593230 ns/op	   18243 B/op	     119 allocs/op
+BenchmarkProject/node/detect-4       	    1926	    704891 ns/op	    6857 B/op	      72 allocs/op
+BenchmarkProject/node/detect-4       	    2883	    426627 ns/op	    6857 B/op	      72 allocs/op
+BenchmarkProject/node/detect-4       	    3163	    372142 ns/op	    6857 B/op	      72 allocs/op
+BenchmarkProject/node/plan-4         	      92	  12931437 ns/op	  197731 B/op	    2616 allocs/op
+BenchmarkProject/node/plan-4         	      92	  13071583 ns/op	  197730 B/op	    2616 allocs/op
+BenchmarkProject/node/plan-4         	      74	  14929227 ns/op	  197733 B/op	    2616 allocs/op
+PASS
+ok  	github.com/Deepsayan-Das/nova/cmd	24.246s

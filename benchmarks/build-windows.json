@@ -1,0 +1,16 @@
+{
+  "host": "Windows",
+  "target": "linux/amd64",
+  "cgo": false,
+  "go": "go version go1.26.0 windows/amd64",
+  "empty_cache_s": 90.976,
+  "warm_s": [
+    2.7353,
+    1.8478,
+    2.0964,
+    2.5618,
+    3.5329
+  ],
+  "warm_median_s": 2.5618,
+  "binary_bytes": 8424269
+}

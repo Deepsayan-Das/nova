@@ -2,6 +2,8 @@
 
 # Nova — GalactOS Command-Line Interface
 
+See the [benchmark suite and measured results](benchmarks/README.md) for CLI latency, throughput, CPU time, peak memory, Podman comparisons, Go allocations and build costs.
+
 `nova` is the primary command-line tool for **GalactOS**, a custom Linux operating system distribution. Built in Go using the Cobra framework, `nova` provides developer utilities, container management powered by Podman, Kubernetes manifest generation, system diagnostics, project templating, and automated tool installation.
 
 ---

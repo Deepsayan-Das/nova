@@ -26,3 +26,9 @@ jobs:
 
       - name: Test
         run: go test ./...
+
+      - name: Exercise benchmark fixtures without performance thresholds
+        run: |
+          go test ./cmd -run '^$' -bench '^BenchmarkProject$' -benchtime=1x
+          go build -o "$RUNNER_TEMP/nova" .
+          go run ./benchmarks -nova "$RUNNER_TEMP/nova" -n 1 > "$RUNNER_TEMP/nova-smoke.json"

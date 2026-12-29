@@ -1,0 +1,2649 @@
+{
+  "arch": "amd64",
+  "binary_bytes": 8120228,
+  "cpus": 4,
+  "harness_go": "go1.23.4",
+  "results": {
+    "clean": {
+      "MedianMS": 8.46345,
+      "P95MS": 15.980348,
+      "MeanMS": 9.001172548387096,
+      "MeanCPUMS": 9.155548387096774,
+      "CorePercent": 101.71506365287198,
+      "OpsPerSec": 111.09663709081859,
+      "Samples": [
+        {
+          "WallMS": 8.022036,
+          "UserMS": 7.658,
+          "SystemMS": 1.376
+        },
+        {
+          "WallMS": 5.666943,
+          "UserMS": 1.09,
+          "SystemMS": 4.27
+        },
+        {
+          "WallMS": 5.944798,
+          "UserMS": 5.418,
+          "SystemMS": 0.987
+        },
+        {
+          "WallMS": 12.138846,
+          "UserMS": 4.908,
+          "SystemMS": 6.426
+        },
+        {
+          "WallMS": 6.298964,
+          "UserMS": 5.804,
+          "SystemMS": 1.219
+        },
+        {
+          "WallMS": 11.550532,
+          "UserMS": 0,
+          "SystemMS": 12.896
+        },
+        {
+          "WallMS": 8.64319,
+          "UserMS": 3.093,
+          "SystemMS": 4.478
+        },
+        {
+          "WallMS": 6.6029,
+          "UserMS": 5.462,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 6.197787,
+          "UserMS": 0.947,
+          "SystemMS": 5.9
+        },
+        {
+          "WallMS": 11.546409,
+          "UserMS": 7.218,
+          "SystemMS": 3.621
+        },
+        {
+          "WallMS": 6.248754,
+          "UserMS": 4.296,
+          "SystemMS": 2
+        },
+        {
+          "WallMS": 9.036349,
+          "UserMS": 1.783,
+          "SystemMS": 6.928
+        },
+        {
+          "WallMS": 5.501524,
+          "UserMS": 5.057,
+          "SystemMS": 1.211
+        },
+        {
+          "WallMS": 11.242376,
+          "UserMS": 7.774,
+          "SystemMS": 2.214
+        },
+        {
+          "WallMS": 8.485783,
+          "UserMS": 6.067,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 13.445583,
+          "UserMS": 8.405,
+          "SystemMS": 5.121
+        },
+        {
+          "WallMS": 9.289591,
+          "UserMS": 3.511,
+          "SystemMS": 7.185
+        },
+        {
+          "WallMS": 9.629809,
+          "UserMS": 1.649,
+          "SystemMS": 9.116
+        },
+        {
+          "WallMS": 8.565353,
+          "UserMS": 2.448,
+          "SystemMS": 6.405
+        },
+        {
+          "WallMS": 6.842826,
+          "UserMS": 2.956,
+          "SystemMS": 2.979
+        },
+        {
+          "WallMS": 23.61394,
+          "UserMS": 1.582,
+          "SystemMS": 24.988
+        },
+        {
+          "WallMS": 8.243341,
+          "UserMS": 2.881,
+          "SystemMS": 6.131
+        },
+        {
+          "WallMS": 6.310477,
+          "UserMS": 2.144,
+          "SystemMS": 4.319
+        },
+        {
+          "WallMS": 6.230013,
+          "UserMS": 2.115,
+          "SystemMS": 3.97
+        },
+        {
+          "WallMS": 15.980348,
+          "UserMS": 1.824,
+          "SystemMS": 13.656
+        },
+        {
+          "WallMS": 7.813612,
+          "UserMS": 5.648,
+          "SystemMS": 2.779
+        },
+        {
+          "WallMS": 9.572104,
+          "UserMS": 2.462,
+          "SystemMS": 6.479
+        },
+        {
+          "WallMS": 8.534424,
+          "UserMS": 8.877,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 8.46345,
+          "UserMS": 7.769,
+          "SystemMS": 1.269
+        },
+        {
+          "WallMS": 7.923335,
+          "UserMS": 4.039,
+          "SystemMS": 6.214
+        },
+        {
+          "WallMS": 5.450952,
+          "UserMS": 3.515,
+          "SystemMS": 1.285
+        }
+      ]
+    },
+    "detect": {
+      "MedianMS": 2.834599,
+      "P95MS": 7.777537,
+      "MeanMS": 3.1624386129032254,
+      "MeanCPUMS": 2.973806451612903,
+      "CorePercent": 94.03523089679354,
+      "OpsPerSec": 316.21167156252443,
+      "Samples": [
+        {
+          "WallMS": 7.777537,
+          "UserMS": 2.755,
+          "SystemMS": 5.51
+        },
+        {
+          "WallMS": 2.032126,
+          "UserMS": 0,
+          "SystemMS": 2.105
+        },
+        {
+          "WallMS": 1.977133,
+          "UserMS": 2.003,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.168641,
+          "UserMS": 2.856,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.189317,
+          "UserMS": 2.67,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.012837,
+          "UserMS": 2.081,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.17311,
+          "UserMS": 0,
+          "SystemMS": 3.312
+        },
+        {
+          "WallMS": 3.255415,
+          "UserMS": 0,
+          "SystemMS": 3.094
+        },
+        {
+          "WallMS": 2.036341,
+          "UserMS": 1.084,
+          "SystemMS": 1.084
+        },
+        {
+          "WallMS": 3.044416,
+          "UserMS": 3.064,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.791966,
+          "UserMS": 2.149,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.172594,
+          "UserMS": 0,
+          "SystemMS": 4.205
+        },
+        {
+          "WallMS": 2.71976,
+          "UserMS": 0,
+          "SystemMS": 2.504
+        },
+        {
+          "WallMS": 2.929661,
+          "UserMS": 0,
+          "SystemMS": 2.553
+        },
+        {
+          "WallMS": 3.534881,
+          "UserMS": 0,
+          "SystemMS": 2.972
+        },
+        {
+          "WallMS": 8.120416,
+          "UserMS": 3.721,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.820294,
+          "UserMS": 1.519,
+          "SystemMS": 1.519
+        },
+        {
+          "WallMS": 3.277073,
+          "UserMS": 3.311,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.210113,
+          "UserMS": 4.855,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.317613,
+          "UserMS": 2.409,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.427004,
+          "UserMS": 0,
+          "SystemMS": 2.537
+        },
+        {
+          "WallMS": 3.345178,
+          "UserMS": 0,
+          "SystemMS": 3.024
+        },
+        {
+          "WallMS": 2.982855,
+          "UserMS": 0,
+          "SystemMS": 2.878
+        },
+        {
+          "WallMS": 2.466694,
+          "UserMS": 0,
+          "SystemMS": 2.225
+        },
+        {
+          "WallMS": 2.762207,
+          "UserMS": 0,
+          "SystemMS": 2.656
+        },
+        {
+          "WallMS": 1.996856,
+          "UserMS": 2.089,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.834599,
+          "UserMS": 2.94,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.790549,
+          "UserMS": 2.879,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.42495,
+          "UserMS": 2.328,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.344369,
+          "UserMS": 1.25,
+          "SystemMS": 1.25
+        },
+        {
+          "WallMS": 3.099092,
+          "UserMS": 2.797,
+          "SystemMS": 0
+        }
+      ]
+    },
+    "dev_preview": {
+      "MedianMS": 2.773095,
+      "P95MS": 6.536466,
+      "MeanMS": 3.4328173225806444,
+      "MeanCPUMS": 3.1083548387096784,
+      "CorePercent": 90.54821584193566,
+      "OpsPerSec": 291.3059175686759,
+      "Samples": [
+        {
+          "WallMS": 6.327055,
+          "UserMS": 1.754,
+          "SystemMS": 1.754
+        },
+        {
+          "WallMS": 3.612202,
+          "UserMS": 0,
+          "SystemMS": 3.642
+        },
+        {
+          "WallMS": 1.824219,
+          "UserMS": 1.889,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.768738,
+          "UserMS": 0,
+          "SystemMS": 2.79
+        },
+        {
+          "WallMS": 6.536466,
+          "UserMS": 0,
+          "SystemMS": 7.191
+        },
+        {
+          "WallMS": 5.126425,
+          "UserMS": 4.271,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.040588,
+          "UserMS": 2.063,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.637188,
+          "UserMS": 1.367,
+          "SystemMS": 1.367
+        },
+        {
+          "WallMS": 2.177843,
+          "UserMS": 0,
+          "SystemMS": 2.235
+        },
+        {
+          "WallMS": 2.191805,
+          "UserMS": 0,
+          "SystemMS": 2.186
+        },
+        {
+          "WallMS": 3.008661,
+          "UserMS": 2.521,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.955227,
+          "UserMS": 0,
+          "SystemMS": 2.828
+        },
+        {
+          "WallMS": 2.195158,
+          "UserMS": 2.078,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.373622,
+          "UserMS": 2.454,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.231142,
+          "UserMS": 2.207,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 5.886454,
+          "UserMS": 2.776,
+          "SystemMS": 2.776
+        },
+        {
+          "WallMS": 3.528362,
+          "UserMS": 0,
+          "SystemMS": 2.726
+        },
+        {
+          "WallMS": 3.100487,
+          "UserMS": 3.212,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 10.52987,
+          "UserMS": 0,
+          "SystemMS": 9.693
+        },
+        {
+          "WallMS": 3.795351,
+          "UserMS": 0,
+          "SystemMS": 3.478
+        },
+        {
+          "WallMS": 1.817968,
+          "UserMS": 1.739,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.305181,
+          "UserMS": 2.171,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.786133,
+          "UserMS": 3.761,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.133141,
+          "UserMS": 0,
+          "SystemMS": 2.031
+        },
+        {
+          "WallMS": 3.030013,
+          "UserMS": 2.711,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.851261,
+          "UserMS": 0,
+          "SystemMS": 2.566
+        },
+        {
+          "WallMS": 2.435594,
+          "UserMS": 2.102,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.836911,
+          "UserMS": 2.643,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.427442,
+          "UserMS": 0,
+          "SystemMS": 2.348
+        },
+        {
+          "WallMS": 2.173735,
+          "UserMS": 1.136,
+          "SystemMS": 1.136
+        },
+        {
+          "WallMS": 2.773095,
+          "UserMS": 0,
+          "SystemMS": 2.757
+        }
+      ]
+    },
+    "direct": {
+      "MedianMS": 1246.213812,
+      "P95MS": 2247.157382,
+      "MeanMS": 1426.0385172903232,
+      "MeanCPUMS": 205.8037419354839,
+      "CorePercent": 14.431850152725216,
+      "OpsPerSec": 0.7012433310007241,
+      "Samples": [
+        {
+          "WallMS": 920.991675,
+          "UserMS": 54.813,
+          "SystemMS": 91.355
+        },
+        {
+          "WallMS": 995.600821,
+          "UserMS": 31.202,
+          "SystemMS": 127.633
+        },
+        {
+          "WallMS": 1055.098077,
+          "UserMS": 40.712,
+          "SystemMS": 131.519
+        },
+        {
+          "WallMS": 1406.478212,
+          "UserMS": 63.183,
+          "SystemMS": 145.807
+        },
+        {
+          "WallMS": 1564.919971,
+          "UserMS": 50.898,
+          "SystemMS": 142.261
+        },
+        {
+          "WallMS": 1551.031727,
+          "UserMS": 77.786,
+          "SystemMS": 151.648
+        },
+        {
+          "WallMS": 2247.157382,
+          "UserMS": 65.067,
+          "SystemMS": 164.836
+        },
+        {
+          "WallMS": 1199.563719,
+          "UserMS": 24.778,
+          "SystemMS": 158.584
+        },
+        {
+          "WallMS": 1814.755888,
+          "UserMS": 48.461,
+          "SystemMS": 187.702
+        },
+        {
+          "WallMS": 1142.473462,
+          "UserMS": 43.765,
+          "SystemMS": 131.297
+        },
+        {
+          "WallMS": 1153.248744,
+          "UserMS": 28.265,
+          "SystemMS": 138.704
+        },
+        {
+          "WallMS": 992.52568,
+          "UserMS": 15.623,
+          "SystemMS": 135.404
+        },
+        {
+          "WallMS": 1124.754696,
+          "UserMS": 15.978,
+          "SystemMS": 151.704
+        },
+        {
+          "WallMS": 3395.691018,
+          "UserMS": 75.82,
+          "SystemMS": 391.728
+        },
+        {
+          "WallMS": 1653.008911,
+          "UserMS": 63.359,
+          "SystemMS": 190.211
+        },
+        {
+          "WallMS": 1930.927376,
+          "UserMS": 66.187,
+          "SystemMS": 269.479
+        },
+        {
+          "WallMS": 1348.075645,
+          "UserMS": 51.299,
+          "SystemMS": 161.872
+        },
+        {
+          "WallMS": 1365.659703,
+          "UserMS": 50.294,
+          "SystemMS": 173.743
+        },
+        {
+          "WallMS": 1082.339134,
+          "UserMS": 41.173,
+          "SystemMS": 117.638
+        },
+        {
+          "WallMS": 1080.571677,
+          "UserMS": 52.609,
+          "SystemMS": 125.452
+        },
+        {
+          "WallMS": 1246.213812,
+          "UserMS": 46.557,
+          "SystemMS": 129.579
+        },
+        {
+          "WallMS": 1199.980903,
+          "UserMS": 38.168,
+          "SystemMS": 129.628
+        },
+        {
+          "WallMS": 1093.671403,
+          "UserMS": 53.129,
+          "SystemMS": 104.507
+        },
+        {
+          "WallMS": 1348.070872,
+          "UserMS": 39.584,
+          "SystemMS": 140.547
+        },
+        {
+          "WallMS": 1267.710439,
+          "UserMS": 32.836,
+          "SystemMS": 164.182
+        },
+        {
+          "WallMS": 1377.355594,
+          "UserMS": 59.441,
+          "SystemMS": 133.744
+        },
+        {
+          "WallMS": 2116.411777,
+          "UserMS": 66.094,
+          "SystemMS": 178.812
+        },
+        {
+          "WallMS": 2009.086473,
+          "UserMS": 70.433,
+          "SystemMS": 224.108
+        },
+        {
+          "WallMS": 1107.096546,
+          "UserMS": 48.163,
+          "SystemMS": 121.299
+        },
+        {
+          "WallMS": 1199.622802,
+          "UserMS": 34.654,
+          "SystemMS": 141.487
+        },
+        {
+          "WallMS": 1217.099897,
+          "UserMS": 31.414,
+          "SystemMS": 141.701
+        }
+      ]
+    },
+    "git_archive": {
+      "MedianMS": 13.448086,
+      "P95MS": 24.555245,
+      "MeanMS": 15.761597580645162,
+      "MeanCPUMS": 13.801967741935483,
+      "CorePercent": 87.5670608345181,
+      "OpsPerSec": 63.44534523759028,
+      "Samples": [
+        {
+          "WallMS": 11.920237,
+          "UserMS": 0,
+          "SystemMS": 11.608
+        },
+        {
+          "WallMS": 10.667617,
+          "UserMS": 3.247,
+          "SystemMS": 6.494
+        },
+        {
+          "WallMS": 9.240697,
+          "UserMS": 3.029,
+          "SystemMS": 3.029
+        },
+        {
+          "WallMS": 12.093321,
+          "UserMS": 6.771,
+          "SystemMS": 3.385
+        },
+        {
+          "WallMS": 17.375962,
+          "UserMS": 7.564,
+          "SystemMS": 7.564
+        },
+        {
+          "WallMS": 18.928177,
+          "UserMS": 3.193,
+          "SystemMS": 12.774
+        },
+        {
+          "WallMS": 13.301717,
+          "UserMS": 6.228,
+          "SystemMS": 3.114
+        },
+        {
+          "WallMS": 12.452145,
+          "UserMS": 7.398,
+          "SystemMS": 3.699
+        },
+        {
+          "WallMS": 10.940162,
+          "UserMS": 0,
+          "SystemMS": 9.028
+        },
+        {
+          "WallMS": 12.839795,
+          "UserMS": 3.643,
+          "SystemMS": 7.286
+        },
+        {
+          "WallMS": 10.602248,
+          "UserMS": 3.758,
+          "SystemMS": 3.758
+        },
+        {
+          "WallMS": 20.846997,
+          "UserMS": 10.961,
+          "SystemMS": 7.307
+        },
+        {
+          "WallMS": 18.028608,
+          "UserMS": 17.74,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 24.555245,
+          "UserMS": 0,
+          "SystemMS": 21.641
+        },
+        {
+          "WallMS": 15.765787,
+          "UserMS": 3.789,
+          "SystemMS": 11.369
+        },
+        {
+          "WallMS": 39.848631,
+          "UserMS": 12.798,
+          "SystemMS": 25.597
+        },
+        {
+          "WallMS": 18.871158,
+          "UserMS": 10.059,
+          "SystemMS": 10.059
+        },
+        {
+          "WallMS": 18.450167,
+          "UserMS": 7.157,
+          "SystemMS": 10.735
+        },
+        {
+          "WallMS": 15.31698,
+          "UserMS": 0,
+          "SystemMS": 12.061
+        },
+        {
+          "WallMS": 11.583587,
+          "UserMS": 2.848,
+          "SystemMS": 5.696
+        },
+        {
+          "WallMS": 16.176983,
+          "UserMS": 6.379,
+          "SystemMS": 6.379
+        },
+        {
+          "WallMS": 15.5874,
+          "UserMS": 3.541,
+          "SystemMS": 10.625
+        },
+        {
+          "WallMS": 13.448086,
+          "UserMS": 9.112,
+          "SystemMS": 3.037
+        },
+        {
+          "WallMS": 10.675187,
+          "UserMS": 2.836,
+          "SystemMS": 5.672
+        },
+        {
+          "WallMS": 13.161973,
+          "UserMS": 3.064,
+          "SystemMS": 6.128
+        },
+        {
+          "WallMS": 13.367542,
+          "UserMS": 3.956,
+          "SystemMS": 7.912
+        },
+        {
+          "WallMS": 15.445013,
+          "UserMS": 13.737,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 18.462713,
+          "UserMS": 7.211,
+          "SystemMS": 7.211
+        },
+        {
+          "WallMS": 23.925682,
+          "UserMS": 9.308,
+          "SystemMS": 13.962
+        },
+        {
+          "WallMS": 11.814656,
+          "UserMS": 6.244,
+          "SystemMS": 3.122
+        },
+        {
+          "WallMS": 12.915052,
+          "UserMS": 12.038,
+          "SystemMS": 0
+        }
+      ]
+    },
+    "go_download": {
+      "MedianMS": 123.504537,
+      "P95MS": 238.261529,
+      "MeanMS": 134.42012683870965,
+      "MeanCPUMS": 20.348967741935482,
+      "CorePercent": 15.138333983535185,
+      "OpsPerSec": 7.439362121714833,
+      "Samples": [
+        {
+          "WallMS": 125.409935,
+          "UserMS": 0,
+          "SystemMS": 20.296
+        },
+        {
+          "WallMS": 110.859382,
+          "UserMS": 2.638,
+          "SystemMS": 13.192
+        },
+        {
+          "WallMS": 93.471556,
+          "UserMS": 13.392,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 172.547294,
+          "UserMS": 0,
+          "SystemMS": 24.913
+        },
+        {
+          "WallMS": 136.700206,
+          "UserMS": 9.25,
+          "SystemMS": 9.25
+        },
+        {
+          "WallMS": 158.417744,
+          "UserMS": 7.747,
+          "SystemMS": 15.494
+        },
+        {
+          "WallMS": 119.353031,
+          "UserMS": 0,
+          "SystemMS": 17.766
+        },
+        {
+          "WallMS": 96.16885,
+          "UserMS": 0,
+          "SystemMS": 14.805
+        },
+        {
+          "WallMS": 97.820431,
+          "UserMS": 14.25,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 107.050077,
+          "UserMS": 0,
+          "SystemMS": 16.722
+        },
+        {
+          "WallMS": 96.285187,
+          "UserMS": 0,
+          "SystemMS": 14.287
+        },
+        {
+          "WallMS": 142.881145,
+          "UserMS": 5.593,
+          "SystemMS": 16.78
+        },
+        {
+          "WallMS": 100.4326,
+          "UserMS": 0,
+          "SystemMS": 14.228
+        },
+        {
+          "WallMS": 153.49654,
+          "UserMS": 10.471,
+          "SystemMS": 10.471
+        },
+        {
+          "WallMS": 137.941137,
+          "UserMS": 3.297,
+          "SystemMS": 16.489
+        },
+        {
+          "WallMS": 238.261529,
+          "UserMS": 8.601,
+          "SystemMS": 43.006
+        },
+        {
+          "WallMS": 230.790828,
+          "UserMS": 5.16,
+          "SystemMS": 25.8
+        },
+        {
+          "WallMS": 107.976543,
+          "UserMS": 4.715,
+          "SystemMS": 14.147
+        },
+        {
+          "WallMS": 138.744948,
+          "UserMS": 0,
+          "SystemMS": 25.057
+        },
+        {
+          "WallMS": 110.591748,
+          "UserMS": 0,
+          "SystemMS": 17.593
+        },
+        {
+          "WallMS": 123.879016,
+          "UserMS": 0,
+          "SystemMS": 17.303
+        },
+        {
+          "WallMS": 140.531983,
+          "UserMS": 0,
+          "SystemMS": 19.134
+        },
+        {
+          "WallMS": 105.472371,
+          "UserMS": 0,
+          "SystemMS": 15.896
+        },
+        {
+          "WallMS": 101.390468,
+          "UserMS": 0,
+          "SystemMS": 13.889
+        },
+        {
+          "WallMS": 113.345027,
+          "UserMS": 3.365,
+          "SystemMS": 13.461
+        },
+        {
+          "WallMS": 123.504537,
+          "UserMS": 8.408,
+          "SystemMS": 8.408
+        },
+        {
+          "WallMS": 143.069753,
+          "UserMS": 0,
+          "SystemMS": 22.964
+        },
+        {
+          "WallMS": 284.605376,
+          "UserMS": 6.418,
+          "SystemMS": 32.093
+        },
+        {
+          "WallMS": 155.527031,
+          "UserMS": 0,
+          "SystemMS": 23.589
+        },
+        {
+          "WallMS": 101.145071,
+          "UserMS": 0,
+          "SystemMS": 14.904
+        },
+        {
+          "WallMS": 99.352588,
+          "UserMS": 5.192,
+          "SystemMS": 10.384
+        }
+      ]
+    },
+    "help": {
+      "MedianMS": 2.439907,
+      "P95MS": 8.322806,
+      "MeanMS": 3.411529903225807,
+      "MeanCPUMS": 3.2850967741935477,
+      "CorePercent": 96.29394633437893,
+      "OpsPerSec": 293.1236214738847,
+      "Samples": [
+        {
+          "WallMS": 2.656747,
+          "UserMS": 0,
+          "SystemMS": 2.59
+        },
+        {
+          "WallMS": 1.649565,
+          "UserMS": 1.742,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.06058,
+          "UserMS": 3.248,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.930742,
+          "UserMS": 2.833,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.085019,
+          "UserMS": 2.508,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.943396,
+          "UserMS": 1.999,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.17929,
+          "UserMS": 3.105,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 8.322806,
+          "UserMS": 0,
+          "SystemMS": 7.333
+        },
+        {
+          "WallMS": 2.1487,
+          "UserMS": 2.28,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.161307,
+          "UserMS": 2.493,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.050645,
+          "UserMS": 0,
+          "SystemMS": 2.023
+        },
+        {
+          "WallMS": 2.114658,
+          "UserMS": 1.91,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.988842,
+          "UserMS": 0,
+          "SystemMS": 1.983
+        },
+        {
+          "WallMS": 3.750925,
+          "UserMS": 3.841,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.972147,
+          "UserMS": 1.998,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 24.990792,
+          "UserMS": 0,
+          "SystemMS": 24.668
+        },
+        {
+          "WallMS": 3.044487,
+          "UserMS": 0,
+          "SystemMS": 3.089
+        },
+        {
+          "WallMS": 2.660369,
+          "UserMS": 1.3,
+          "SystemMS": 1.3
+        },
+        {
+          "WallMS": 2.280648,
+          "UserMS": 2.223,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.858458,
+          "UserMS": 1.952,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.873904,
+          "UserMS": 1.798,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.020713,
+          "UserMS": 2.817,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.487018,
+          "UserMS": 2.154,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.981526,
+          "UserMS": 1.854,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.104221,
+          "UserMS": 0,
+          "SystemMS": 2.013
+        },
+        {
+          "WallMS": 2.285555,
+          "UserMS": 2.243,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.445204,
+          "UserMS": 3.28,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.439907,
+          "UserMS": 2.149,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.146417,
+          "UserMS": 2.854,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.911201,
+          "UserMS": 1.952,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.211638,
+          "UserMS": 2.306,
+          "SystemMS": 0
+        }
+      ]
+    },
+    "onboard": {
+      "MedianMS": 135.746548,
+      "P95MS": 192.86992,
+      "MeanMS": 141.71047987096773,
+      "MeanCPUMS": 25.262000000000004,
+      "CorePercent": 17.826486808175318,
+      "OpsPerSec": 7.056641124287593,
+      "Samples": [
+        {
+          "WallMS": 157.717107,
+          "UserMS": 1.935,
+          "SystemMS": 22.563
+        },
+        {
+          "WallMS": 88.60868,
+          "UserMS": 2.983,
+          "SystemMS": 13.493
+        },
+        {
+          "WallMS": 95.943755,
+          "UserMS": 2.948,
+          "SystemMS": 13.343
+        },
+        {
+          "WallMS": 127.341805,
+          "UserMS": 13.249,
+          "SystemMS": 13.969
+        },
+        {
+          "WallMS": 124.889364,
+          "UserMS": 10.055,
+          "SystemMS": 10.157
+        },
+        {
+          "WallMS": 160.286812,
+          "UserMS": 4.683,
+          "SystemMS": 21.794
+        },
+        {
+          "WallMS": 145.045591,
+          "UserMS": 14.708,
+          "SystemMS": 10.634
+        },
+        {
+          "WallMS": 169.217188,
+          "UserMS": 6.59,
+          "SystemMS": 18.935
+        },
+        {
+          "WallMS": 112.077154,
+          "UserMS": 0,
+          "SystemMS": 19.268
+        },
+        {
+          "WallMS": 135.746548,
+          "UserMS": 6.553,
+          "SystemMS": 16.942
+        },
+        {
+          "WallMS": 103.265293,
+          "UserMS": 0,
+          "SystemMS": 19.45
+        },
+        {
+          "WallMS": 161.346588,
+          "UserMS": 5.598,
+          "SystemMS": 22.907
+        },
+        {
+          "WallMS": 116.785486,
+          "UserMS": 15.503,
+          "SystemMS": 6.073
+        },
+        {
+          "WallMS": 146.796318,
+          "UserMS": 0,
+          "SystemMS": 32.583
+        },
+        {
+          "WallMS": 171.270326,
+          "UserMS": 11.181,
+          "SystemMS": 19.885
+        },
+        {
+          "WallMS": 343.227277,
+          "UserMS": 3.767,
+          "SystemMS": 50.368
+        },
+        {
+          "WallMS": 192.86992,
+          "UserMS": 0,
+          "SystemMS": 49.071
+        },
+        {
+          "WallMS": 138.782424,
+          "UserMS": 4.155,
+          "SystemMS": 23.32
+        },
+        {
+          "WallMS": 151.719787,
+          "UserMS": 2.762,
+          "SystemMS": 25.757
+        },
+        {
+          "WallMS": 120.941877,
+          "UserMS": 3.221,
+          "SystemMS": 17.443
+        },
+        {
+          "WallMS": 102.953416,
+          "UserMS": 0,
+          "SystemMS": 17.828
+        },
+        {
+          "WallMS": 144.24403,
+          "UserMS": 14.156,
+          "SystemMS": 10.386
+        },
+        {
+          "WallMS": 104.719239,
+          "UserMS": 2.894,
+          "SystemMS": 14.849
+        },
+        {
+          "WallMS": 108.80806,
+          "UserMS": 1.59,
+          "SystemMS": 16.023
+        },
+        {
+          "WallMS": 130.520443,
+          "UserMS": 0,
+          "SystemMS": 21.711
+        },
+        {
+          "WallMS": 117.446755,
+          "UserMS": 2.666,
+          "SystemMS": 17.914
+        },
+        {
+          "WallMS": 154.263545,
+          "UserMS": 3.339,
+          "SystemMS": 24.614
+        },
+        {
+          "WallMS": 185.624215,
+          "UserMS": 6.658,
+          "SystemMS": 20.886
+        },
+        {
+          "WallMS": 162.490243,
+          "UserMS": 5.806,
+          "SystemMS": 26.809
+        },
+        {
+          "WallMS": 99.886583,
+          "UserMS": 0,
+          "SystemMS": 17.463
+        },
+        {
+          "WallMS": 118.189047,
+          "UserMS": 3.337,
+          "SystemMS": 16.347
+        }
+      ]
+    },
+    "plan": {
+      "MedianMS": 2.676463,
+      "P95MS": 9.521805,
+      "MeanMS": 3.5488014193548394,
+      "MeanCPUMS": 3.2194516129032276,
+      "CorePercent": 90.71940727211818,
+      "OpsPerSec": 281.7852795442684,
+      "Samples": [
+        {
+          "WallMS": 3.503602,
+          "UserMS": 0,
+          "SystemMS": 2.742
+        },
+        {
+          "WallMS": 1.810398,
+          "UserMS": 1.823,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.474024,
+          "UserMS": 2.389,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.448125,
+          "UserMS": 0,
+          "SystemMS": 2.711
+        },
+        {
+          "WallMS": 8.423657,
+          "UserMS": 0,
+          "SystemMS": 8.033
+        },
+        {
+          "WallMS": 6.558441,
+          "UserMS": 4.14,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.571283,
+          "UserMS": 3.97,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 11.888302,
+          "UserMS": 0,
+          "SystemMS": 12.231
+        },
+        {
+          "WallMS": 1.778768,
+          "UserMS": 1.822,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.469092,
+          "UserMS": 2.463,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.792378,
+          "UserMS": 0,
+          "SystemMS": 1.817
+        },
+        {
+          "WallMS": 3.333752,
+          "UserMS": 0,
+          "SystemMS": 3.154
+        },
+        {
+          "WallMS": 2.360294,
+          "UserMS": 2.34,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.78895,
+          "UserMS": 2.782,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.38513,
+          "UserMS": 2.753,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 9.521805,
+          "UserMS": 4.676,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.676998,
+          "UserMS": 2.737,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.887204,
+          "UserMS": 2.877,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.221219,
+          "UserMS": 0,
+          "SystemMS": 3.182
+        },
+        {
+          "WallMS": 1.928059,
+          "UserMS": 1.939,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.976706,
+          "UserMS": 2.04,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.556966,
+          "UserMS": 0,
+          "SystemMS": 2.879
+        },
+        {
+          "WallMS": 2.676463,
+          "UserMS": 2.5,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.052436,
+          "UserMS": 1.989,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.062754,
+          "UserMS": 1.876,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.0757,
+          "UserMS": 0,
+          "SystemMS": 2.131
+        },
+        {
+          "WallMS": 2.32911,
+          "UserMS": 0,
+          "SystemMS": 2.391
+        },
+        {
+          "WallMS": 2.102392,
+          "UserMS": 2.012,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.425285,
+          "UserMS": 2.39,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.937538,
+          "UserMS": 2.09,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 5.996013,
+          "UserMS": 2.308,
+          "SystemMS": 4.616
+        }
+      ]
+    },
+    "ports": {
+      "MedianMS": 1313.351695,
+      "P95MS": 2625.355677,
+      "MeanMS": 1443.534782032258,
+      "MeanCPUMS": 214.86958064516128,
+      "CorePercent": 14.884960398575261,
+      "OpsPerSec": 0.6927439590975186,
+      "Samples": [
+        {
+          "WallMS": 1151.103035,
+          "UserMS": 37.741,
+          "SystemMS": 144.077
+        },
+        {
+          "WallMS": 1041.995276,
+          "UserMS": 23.425,
+          "SystemMS": 140.76
+        },
+        {
+          "WallMS": 980.57114,
+          "UserMS": 33.795,
+          "SystemMS": 126.6
+        },
+        {
+          "WallMS": 1835.98313,
+          "UserMS": 91.618,
+          "SystemMS": 197.198
+        },
+        {
+          "WallMS": 1397.141493,
+          "UserMS": 58.076,
+          "SystemMS": 154.773
+        },
+        {
+          "WallMS": 1604.14439,
+          "UserMS": 53.744,
+          "SystemMS": 201.8
+        },
+        {
+          "WallMS": 1373.69165,
+          "UserMS": 58.03,
+          "SystemMS": 155.913
+        },
+        {
+          "WallMS": 1077.411822,
+          "UserMS": 39.801,
+          "SystemMS": 121.015
+        },
+        {
+          "WallMS": 1053.713455,
+          "UserMS": 33.241,
+          "SystemMS": 126.739
+        },
+        {
+          "WallMS": 1080.039995,
+          "UserMS": 38.869,
+          "SystemMS": 121.845
+        },
+        {
+          "WallMS": 1184.251459,
+          "UserMS": 53.07,
+          "SystemMS": 125.928
+        },
+        {
+          "WallMS": 1118.482271,
+          "UserMS": 46.339,
+          "SystemMS": 125.25
+        },
+        {
+          "WallMS": 1046.254662,
+          "UserMS": 46.818,
+          "SystemMS": 110.709
+        },
+        {
+          "WallMS": 2934.58739,
+          "UserMS": 100.958,
+          "SystemMS": 237.31
+        },
+        {
+          "WallMS": 1475.502074,
+          "UserMS": 68.844,
+          "SystemMS": 158.737
+        },
+        {
+          "WallMS": 2112.773571,
+          "UserMS": 91.729,
+          "SystemMS": 284.748
+        },
+        {
+          "WallMS": 1756.738202,
+          "UserMS": 43.72,
+          "SystemMS": 260.45
+        },
+        {
+          "WallMS": 1314.296008,
+          "UserMS": 55.931,
+          "SystemMS": 154.711
+        },
+        {
+          "WallMS": 1363.376481,
+          "UserMS": 64.532,
+          "SystemMS": 152.365
+        },
+        {
+          "WallMS": 1117.704712,
+          "UserMS": 46.62,
+          "SystemMS": 127.78
+        },
+        {
+          "WallMS": 2082.92246,
+          "UserMS": 86.358,
+          "SystemMS": 181.451
+        },
+        {
+          "WallMS": 1264.546284,
+          "UserMS": 52.601,
+          "SystemMS": 126.774
+        },
+        {
+          "WallMS": 1084.230211,
+          "UserMS": 42.387,
+          "SystemMS": 121.944
+        },
+        {
+          "WallMS": 1205.186876,
+          "UserMS": 23.953,
+          "SystemMS": 146.68
+        },
+        {
+          "WallMS": 2625.355677,
+          "UserMS": 68.058,
+          "SystemMS": 198.94
+        },
+        {
+          "WallMS": 1313.351695,
+          "UserMS": 50.69,
+          "SystemMS": 155.753
+        },
+        {
+          "WallMS": 1965.187969,
+          "UserMS": 30.262,
+          "SystemMS": 225.616
+        },
+        {
+          "WallMS": 1395.105733,
+          "UserMS": 69.022,
+          "SystemMS": 160.003
+        },
+        {
+          "WallMS": 1640.14147,
+          "UserMS": 59.148,
+          "SystemMS": 215.763
+        },
+        {
+          "WallMS": 1049.613875,
+          "UserMS": 48.972,
+          "SystemMS": 112.744
+        },
+        {
+          "WallMS": 1104.173777,
+          "UserMS": 29.298,
+          "SystemMS": 138.931
+        }
+      ]
+    },
+    "preview": {
+      "MedianMS": 7.15779,
+      "P95MS": 12.729042,
+      "MeanMS": 7.863789064516128,
+      "MeanCPUMS": 7.586419354838709,
+      "CorePercent": 96.47282362990892,
+      "OpsPerSec": 127.16516068727127,
+      "Samples": [
+        {
+          "WallMS": 5.011604,
+          "UserMS": 4.439,
+          "SystemMS": 1.261
+        },
+        {
+          "WallMS": 4.718324,
+          "UserMS": 4.48,
+          "SystemMS": 1.003
+        },
+        {
+          "WallMS": 5.29721,
+          "UserMS": 5.997,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 8.618283,
+          "UserMS": 2.452,
+          "SystemMS": 5.43
+        },
+        {
+          "WallMS": 8.76447,
+          "UserMS": 6.964,
+          "SystemMS": 1.745
+        },
+        {
+          "WallMS": 8.297256,
+          "UserMS": 7.287,
+          "SystemMS": 0.126
+        },
+        {
+          "WallMS": 6.383622,
+          "UserMS": 6.098,
+          "SystemMS": 1.225
+        },
+        {
+          "WallMS": 5.135752,
+          "UserMS": 2.461,
+          "SystemMS": 2.957
+        },
+        {
+          "WallMS": 7.15779,
+          "UserMS": 1.438,
+          "SystemMS": 4.621
+        },
+        {
+          "WallMS": 5.407296,
+          "UserMS": 3.111,
+          "SystemMS": 1.243
+        },
+        {
+          "WallMS": 5.353495,
+          "UserMS": 5.035,
+          "SystemMS": 1.121
+        },
+        {
+          "WallMS": 5.216252,
+          "UserMS": 2.417,
+          "SystemMS": 3.579
+        },
+        {
+          "WallMS": 7.386153,
+          "UserMS": 7.222,
+          "SystemMS": 1.359
+        },
+        {
+          "WallMS": 13.440331,
+          "UserMS": 8.535,
+          "SystemMS": 5.103
+        },
+        {
+          "WallMS": 6.501397,
+          "UserMS": 4.291,
+          "SystemMS": 4.227
+        },
+        {
+          "WallMS": 12.729042,
+          "UserMS": 7.515,
+          "SystemMS": 0.308
+        },
+        {
+          "WallMS": 11.397348,
+          "UserMS": 5.441,
+          "SystemMS": 2.226
+        },
+        {
+          "WallMS": 8.107752,
+          "UserMS": 3.242,
+          "SystemMS": 4.919
+        },
+        {
+          "WallMS": 6.800752,
+          "UserMS": 2.726,
+          "SystemMS": 4.641
+        },
+        {
+          "WallMS": 6.989791,
+          "UserMS": 0,
+          "SystemMS": 4.278
+        },
+        {
+          "WallMS": 12.227441,
+          "UserMS": 1.657,
+          "SystemMS": 5.366
+        },
+        {
+          "WallMS": 11.29377,
+          "UserMS": 7.277,
+          "SystemMS": 3.194
+        },
+        {
+          "WallMS": 7.239048,
+          "UserMS": 5.931,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 5.730976,
+          "UserMS": 4.586,
+          "SystemMS": 1.092
+        },
+        {
+          "WallMS": 9.523783,
+          "UserMS": 5.099,
+          "SystemMS": 5.083
+        },
+        {
+          "WallMS": 12.137578,
+          "UserMS": 1.443,
+          "SystemMS": 11.442
+        },
+        {
+          "WallMS": 6.614124,
+          "UserMS": 5.226,
+          "SystemMS": 1.549
+        },
+        {
+          "WallMS": 10.429926,
+          "UserMS": 1.557,
+          "SystemMS": 9.361
+        },
+        {
+          "WallMS": 10.249246,
+          "UserMS": 9.186,
+          "SystemMS": 2.677
+        },
+        {
+          "WallMS": 4.933513,
+          "UserMS": 2.204,
+          "SystemMS": 3.435
+        },
+        {
+          "WallMS": 4.684136,
+          "UserMS": 3.17,
+          "SystemMS": 2.121
+        }
+      ]
+    },
+    "resources": {
+      "MedianMS": 8.898147,
+      "P95MS": 29.03799,
+      "MeanMS": 11.131253000000001,
+      "MeanCPUMS": 9.510967741935483,
+      "CorePercent": 85.44381968441003,
+      "OpsPerSec": 89.83714591699604,
+      "Samples": [
+        {
+          "WallMS": 11.807202,
+          "UserMS": 5.894,
+          "SystemMS": 4.791
+        },
+        {
+          "WallMS": 6.982377,
+          "UserMS": 0,
+          "SystemMS": 6.309
+        },
+        {
+          "WallMS": 6.323505,
+          "UserMS": 0.081,
+          "SystemMS": 5.029
+        },
+        {
+          "WallMS": 8.898147,
+          "UserMS": 0,
+          "SystemMS": 7.9
+        },
+        {
+          "WallMS": 19.865067,
+          "UserMS": 5.048,
+          "SystemMS": 4.68
+        },
+        {
+          "WallMS": 11.987049,
+          "UserMS": 10.011,
+          "SystemMS": 0.628
+        },
+        {
+          "WallMS": 9.51461,
+          "UserMS": 6.605,
+          "SystemMS": 2.679
+        },
+        {
+          "WallMS": 49.014611,
+          "UserMS": 8.295,
+          "SystemMS": 39.093
+        },
+        {
+          "WallMS": 6.528922,
+          "UserMS": 5.923,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 5.772893,
+          "UserMS": 0.877,
+          "SystemMS": 4.857
+        },
+        {
+          "WallMS": 7.578762,
+          "UserMS": 7.375,
+          "SystemMS": 0.62
+        },
+        {
+          "WallMS": 9.646328,
+          "UserMS": 4.449,
+          "SystemMS": 4.677
+        },
+        {
+          "WallMS": 5.39508,
+          "UserMS": 4.307,
+          "SystemMS": 0.062
+        },
+        {
+          "WallMS": 7.928259,
+          "UserMS": 5.896,
+          "SystemMS": 0.956
+        },
+        {
+          "WallMS": 10.381987,
+          "UserMS": 3.721,
+          "SystemMS": 4.814
+        },
+        {
+          "WallMS": 29.03799,
+          "UserMS": 7.688,
+          "SystemMS": 11.568
+        },
+        {
+          "WallMS": 14.107936,
+          "UserMS": 1.359,
+          "SystemMS": 8.189
+        },
+        {
+          "WallMS": 9.111151,
+          "UserMS": 6.466,
+          "SystemMS": 1.147
+        },
+        {
+          "WallMS": 11.579415,
+          "UserMS": 3.076,
+          "SystemMS": 8.791
+        },
+        {
+          "WallMS": 7.054277,
+          "UserMS": 4.238,
+          "SystemMS": 1.068
+        },
+        {
+          "WallMS": 5.50762,
+          "UserMS": 1.465,
+          "SystemMS": 3.893
+        },
+        {
+          "WallMS": 11.512742,
+          "UserMS": 11.387,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 13.415399,
+          "UserMS": 3.953,
+          "SystemMS": 6.107
+        },
+        {
+          "WallMS": 5.585551,
+          "UserMS": 1.075,
+          "SystemMS": 2.15
+        },
+        {
+          "WallMS": 8.033371,
+          "UserMS": 6.844,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 7.541887,
+          "UserMS": 3.299,
+          "SystemMS": 6.291
+        },
+        {
+          "WallMS": 7.733304,
+          "UserMS": 1.11,
+          "SystemMS": 4.959
+        },
+        {
+          "WallMS": 11.811933,
+          "UserMS": 10.072,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 10.356475,
+          "UserMS": 9.98,
+          "SystemMS": 0.949
+        },
+        {
+          "WallMS": 6.186666,
+          "UserMS": 4.308,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 8.868327,
+          "UserMS": 2.756,
+          "SystemMS": 5.075
+        }
+      ]
+    },
+    "scaffold": {
+      "MedianMS": 5.509394,
+      "P95MS": 16.437306,
+      "MeanMS": 6.862193580645162,
+      "MeanCPUMS": 6.814032258064516,
+      "CorePercent": 99.29816432581434,
+      "OpsPerSec": 145.7259968329228,
+      "Samples": [
+        {
+          "WallMS": 5.375439,
+          "UserMS": 5.606,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.19809,
+          "UserMS": 0,
+          "SystemMS": 4.37
+        },
+        {
+          "WallMS": 3.779178,
+          "UserMS": 3.89,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 11.126796,
+          "UserMS": 0,
+          "SystemMS": 11.011
+        },
+        {
+          "WallMS": 12.46379,
+          "UserMS": 2.823,
+          "SystemMS": 8.47
+        },
+        {
+          "WallMS": 4.819296,
+          "UserMS": 0,
+          "SystemMS": 5.042
+        },
+        {
+          "WallMS": 6.972842,
+          "UserMS": 3.711,
+          "SystemMS": 3.711
+        },
+        {
+          "WallMS": 16.437306,
+          "UserMS": 0,
+          "SystemMS": 16.649
+        },
+        {
+          "WallMS": 4.099671,
+          "UserMS": 3.985,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.478929,
+          "UserMS": 4.46,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.068986,
+          "UserMS": 0,
+          "SystemMS": 4.157
+        },
+        {
+          "WallMS": 6.000392,
+          "UserMS": 6.018,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.910234,
+          "UserMS": 0,
+          "SystemMS": 4.899
+        },
+        {
+          "WallMS": 8.377957,
+          "UserMS": 4.302,
+          "SystemMS": 4.302
+        },
+        {
+          "WallMS": 5.278855,
+          "UserMS": 0,
+          "SystemMS": 5.25
+        },
+        {
+          "WallMS": 19.598665,
+          "UserMS": 6.704,
+          "SystemMS": 10.056
+        },
+        {
+          "WallMS": 8.271371,
+          "UserMS": 4.353,
+          "SystemMS": 4.353
+        },
+        {
+          "WallMS": 7.863169,
+          "UserMS": 4.207,
+          "SystemMS": 4.207
+        },
+        {
+          "WallMS": 6.943691,
+          "UserMS": 0,
+          "SystemMS": 6.58
+        },
+        {
+          "WallMS": 3.998192,
+          "UserMS": 0,
+          "SystemMS": 3.968
+        },
+        {
+          "WallMS": 4.610904,
+          "UserMS": 4.722,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 6.915327,
+          "UserMS": 6.962,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 5.705822,
+          "UserMS": 5.092,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 5.270123,
+          "UserMS": 0,
+          "SystemMS": 5.019
+        },
+        {
+          "WallMS": 5.885131,
+          "UserMS": 5.74,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.676004,
+          "UserMS": 4.91,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.663386,
+          "UserMS": 0,
+          "SystemMS": 4.812
+        },
+        {
+          "WallMS": 5.836301,
+          "UserMS": 5.64,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 10.529817,
+          "UserMS": 10.928,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 4.062943,
+          "UserMS": 0,
+          "SystemMS": 4.203
+        },
+        {
+          "WallMS": 5.509394,
+          "UserMS": 6.123,
+          "SystemMS": 0
+        }
+      ]
+    },
+    "snapshot": {
+      "MedianMS": 21.154081,
+      "P95MS": 57.456313,
+      "MeanMS": 23.523360838709678,
+      "MeanCPUMS": 22.126064516129034,
+      "CorePercent": 94.05996306326571,
+      "OpsPerSec": 42.51093229647761,
+      "Samples": [
+        {
+          "WallMS": 15.192264,
+          "UserMS": 8.064,
+          "SystemMS": 4.451
+        },
+        {
+          "WallMS": 14.786814,
+          "UserMS": 15.309,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 15.85727,
+          "UserMS": 6.193,
+          "SystemMS": 11.366
+        },
+        {
+          "WallMS": 23.405542,
+          "UserMS": 9.484,
+          "SystemMS": 13.459
+        },
+        {
+          "WallMS": 20.083268,
+          "UserMS": 13.471,
+          "SystemMS": 6.285
+        },
+        {
+          "WallMS": 33.860792,
+          "UserMS": 21.974,
+          "SystemMS": 12.904
+        },
+        {
+          "WallMS": 24.619264,
+          "UserMS": 11.247,
+          "SystemMS": 17.481
+        },
+        {
+          "WallMS": 16.289886,
+          "UserMS": 6.004,
+          "SystemMS": 9.924
+        },
+        {
+          "WallMS": 14.254414,
+          "UserMS": 6.885,
+          "SystemMS": 4.818
+        },
+        {
+          "WallMS": 18.251003,
+          "UserMS": 9.115,
+          "SystemMS": 8.34
+        },
+        {
+          "WallMS": 17.165167,
+          "UserMS": 8.048,
+          "SystemMS": 5.819
+        },
+        {
+          "WallMS": 18.523729,
+          "UserMS": 12.874,
+          "SystemMS": 6.655
+        },
+        {
+          "WallMS": 17.175603,
+          "UserMS": 3.997,
+          "SystemMS": 10.971
+        },
+        {
+          "WallMS": 28.333538,
+          "UserMS": 16.57,
+          "SystemMS": 9.884
+        },
+        {
+          "WallMS": 23.23084,
+          "UserMS": 15.616,
+          "SystemMS": 8.248
+        },
+        {
+          "WallMS": 64.450199,
+          "UserMS": 13.365,
+          "SystemMS": 34.791
+        },
+        {
+          "WallMS": 24.239626,
+          "UserMS": 12.127,
+          "SystemMS": 10.495
+        },
+        {
+          "WallMS": 24.348124,
+          "UserMS": 8.065,
+          "SystemMS": 13.981
+        },
+        {
+          "WallMS": 32.554614,
+          "UserMS": 9.069,
+          "SystemMS": 18.238
+        },
+        {
+          "WallMS": 19.557037,
+          "UserMS": 15.532,
+          "SystemMS": 3.783
+        },
+        {
+          "WallMS": 57.456313,
+          "UserMS": 12.43,
+          "SystemMS": 41.007
+        },
+        {
+          "WallMS": 24.851847,
+          "UserMS": 7.009,
+          "SystemMS": 16.887
+        },
+        {
+          "WallMS": 16.714532,
+          "UserMS": 7.077,
+          "SystemMS": 9.425
+        },
+        {
+          "WallMS": 21.17843,
+          "UserMS": 8.148,
+          "SystemMS": 10.773
+        },
+        {
+          "WallMS": 22.542631,
+          "UserMS": 8.579,
+          "SystemMS": 12.986
+        },
+        {
+          "WallMS": 21.154081,
+          "UserMS": 11.984,
+          "SystemMS": 8.351
+        },
+        {
+          "WallMS": 27.269551,
+          "UserMS": 8.861,
+          "SystemMS": 18.311
+        },
+        {
+          "WallMS": 21.422465,
+          "UserMS": 12.382,
+          "SystemMS": 9.49
+        },
+        {
+          "WallMS": 18.828929,
+          "UserMS": 9.512,
+          "SystemMS": 8.187
+        },
+        {
+          "WallMS": 14.952484,
+          "UserMS": 11.589,
+          "SystemMS": 3.362
+        },
+        {
+          "WallMS": 16.673929,
+          "UserMS": 4.685,
+          "SystemMS": 9.971
+        }
+      ]
+    },
+    "version": {
+      "MedianMS": 2.763792,
+      "P95MS": 5.132613,
+      "MeanMS": 3.4930860645161297,
+      "MeanCPUMS": 3.3977741935483876,
+      "CorePercent": 97.2714136094169,
+      "OpsPerSec": 286.2798057449301,
+      "Samples": [
+        {
+          "WallMS": 5.132613,
+          "UserMS": 5.006,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 1.826514,
+          "UserMS": 1.812,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.483152,
+          "UserMS": 2.603,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.434995,
+          "UserMS": 0,
+          "SystemMS": 2.314
+        },
+        {
+          "WallMS": 2.115311,
+          "UserMS": 0,
+          "SystemMS": 2.296
+        },
+        {
+          "WallMS": 2.460932,
+          "UserMS": 0,
+          "SystemMS": 2.973
+        },
+        {
+          "WallMS": 3.586572,
+          "UserMS": 3.314,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.089647,
+          "UserMS": 2.806,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.310412,
+          "UserMS": 0,
+          "SystemMS": 2.414
+        },
+        {
+          "WallMS": 3.28881,
+          "UserMS": 3.242,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.364152,
+          "UserMS": 2.35,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.366326,
+          "UserMS": 0,
+          "SystemMS": 2.33
+        },
+        {
+          "WallMS": 1.910592,
+          "UserMS": 1.977,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.043068,
+          "UserMS": 1.498,
+          "SystemMS": 1.498
+        },
+        {
+          "WallMS": 3.661605,
+          "UserMS": 2.775,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 23.604155,
+          "UserMS": 0,
+          "SystemMS": 23.578
+        },
+        {
+          "WallMS": 3.751447,
+          "UserMS": 3.083,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.49378,
+          "UserMS": 0,
+          "SystemMS": 3.581
+        },
+        {
+          "WallMS": 2.797004,
+          "UserMS": 2.756,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.206929,
+          "UserMS": 2.315,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.605684,
+          "UserMS": 0,
+          "SystemMS": 4.406
+        },
+        {
+          "WallMS": 2.859615,
+          "UserMS": 0,
+          "SystemMS": 2.668
+        },
+        {
+          "WallMS": 2.687357,
+          "UserMS": 2.492,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.147518,
+          "UserMS": 0,
+          "SystemMS": 1.974
+        },
+        {
+          "WallMS": 2.763792,
+          "UserMS": 1.963,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.909779,
+          "UserMS": 2.67,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 3.677111,
+          "UserMS": 3.045,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.257731,
+          "UserMS": 1.945,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.601269,
+          "UserMS": 0,
+          "SystemMS": 2.587
+        },
+        {
+          "WallMS": 1.989322,
+          "UserMS": 2.003,
+          "SystemMS": 0
+        },
+        {
+          "WallMS": 2.858474,
+          "UserMS": 0,
+          "SystemMS": 3.057
+        }
+      ]
+    },
+    "wrapped": {
+      "MedianMS": 1355.539993,
+      "P95MS": 1838.512637,
+      "MeanMS": 1362.1413414516128,
+      "MeanCPUMS": 207.29764516129032,
+      "CorePercent": 15.218512121537728,
+      "OpsPerSec": 0.734138205462816,
+      "Samples": [
+        {
+          "WallMS": 1577.661059,
+          "UserMS": 56.239,
+          "SystemMS": 137.762
+        },
+        {
+          "WallMS": 980.42186,
+          "UserMS": 67.062,
+          "SystemMS": 91.462
+        },
+        {
+          "WallMS": 982.611101,
+          "UserMS": 33.336,
+          "SystemMS": 116.611
+        },
+        {
+          "WallMS": 1535.608163,
+          "UserMS": 45.835,
+          "SystemMS": 178.242
+        },
+        {
+          "WallMS": 1411.959064,
+          "UserMS": 38.046,
+          "SystemMS": 174.353
+        },
+        {
+          "WallMS": 1506.989376,
+          "UserMS": 51.258,
+          "SystemMS": 166.614
+        },
+        {
+          "WallMS": 1187.082125,
+          "UserMS": 53.202,
+          "SystemMS": 124.147
+        },
+        {
+          "WallMS": 1075.211479,
+          "UserMS": 55.65,
+          "SystemMS": 106.092
+        },
+        {
+          "WallMS": 1853.375702,
+          "UserMS": 76.551,
+          "SystemMS": 157.883
+        },
+        {
+          "WallMS": 1215.300442,
+          "UserMS": 50.228,
+          "SystemMS": 134.139
+        },
+        {
+          "WallMS": 1143.075502,
+          "UserMS": 36.804,
+          "SystemMS": 141.949
+        },
+        {
+          "WallMS": 1205.411147,
+          "UserMS": 17.86,
+          "SystemMS": 159.321
+        },
+        {
+          "WallMS": 1180.096573,
+          "UserMS": 36.319,
+          "SystemMS": 142.324
+        },
+        {
+          "WallMS": 1731.86089,
+          "UserMS": 63.207,
+          "SystemMS": 209.908
+        },
+        {
+          "WallMS": 1482.913512,
+          "UserMS": 42.656,
+          "SystemMS": 191.743
+        },
+        {
+          "WallMS": 1838.512637,
+          "UserMS": 47.475,
+          "SystemMS": 262.84
+        },
+        {
+          "WallMS": 1470.573685,
+          "UserMS": 57.607,
+          "SystemMS": 191.451
+        },
+        {
+          "WallMS": 1284.255245,
+          "UserMS": 46.976,
+          "SystemMS": 164.414
+        },
+        {
+          "WallMS": 1533.100493,
+          "UserMS": 46.456,
+          "SystemMS": 144.948
+        },
+        {
+          "WallMS": 1157.354367,
+          "UserMS": 21.142,
+          "SystemMS": 143.27
+        },
+        {
+          "WallMS": 1418.634429,
+          "UserMS": 39.294,
+          "SystemMS": 177.594
+        },
+        {
+          "WallMS": 1177.20084,
+          "UserMS": 25.078,
+          "SystemMS": 135.841
+        },
+        {
+          "WallMS": 1127.96224,
+          "UserMS": 39.712,
+          "SystemMS": 131.584
+        },
+        {
+          "WallMS": 1193.042665,
+          "UserMS": 48.967,
+          "SystemMS": 121.488
+        },
+        {
+          "WallMS": 1355.539993,
+          "UserMS": 65.784,
+          "SystemMS": 160.301
+        },
+        {
+          "WallMS": 1434.691661,
+          "UserMS": 52.004,
+          "SystemMS": 165.296
+        },
+        {
+          "WallMS": 1486.300693,
+          "UserMS": 89.968,
+          "SystemMS": 168.26
+        },
+        {
+          "WallMS": 1664.455084,
+          "UserMS": 62.354,
+          "SystemMS": 198.94
+        },
+        {
+          "WallMS": 1820.62162,
+          "UserMS": 21.963,
+          "SystemMS": 296.243
+        },
+        {
+          "WallMS": 1146.335687,
+          "UserMS": 68.372,
+          "SystemMS": 112.617
+        },
+        {
+          "WallMS": 1048.222251,
+          "UserMS": 29.539,
+          "SystemMS": 131.646
+        }
+      ]
+    }
+  },
+  "rounds": 31
+}
